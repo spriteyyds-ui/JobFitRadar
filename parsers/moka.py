@@ -9,6 +9,8 @@
 """
 import os
 import sys, json, re, ssl, base64, html as _html, urllib.request
+import random
+import time
 try:
     from Crypto.Cipher import AES
     from Crypto.Util.Padding import unpad
@@ -52,7 +54,22 @@ def _decrypt(d):
 def _call(org, site, limit, offset):
     body = {"orgId": org, "siteId": int(site), "locale": "zh-CN", "limit": limit, "offset": offset}
     req = urllib.request.Request(API, data=json.dumps(body).encode(), headers=H)
-    return _decrypt(json.load(urllib.request.urlopen(req, timeout=25, context=CTX)))
+    last_error = None
+    for attempt in range(3):
+        try:
+            return _decrypt(
+                json.load(
+                    urllib.request.urlopen(req, timeout=25, context=CTX)
+                )
+            )
+        except Exception as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(2 ** attempt)
+    raise RuntimeError(
+        f"[moka] 第 {offset // max(limit, 1) + 1} 页重试 3 次仍失败："
+        f"{type(last_error).__name__}: {last_error}"
+    ) from last_error
 
 
 def _jobs(resp):
@@ -70,17 +87,23 @@ def fetch(org, site, company, keyword="", pages=10, limit=50):
             break
         for j in jobs:
             jid = str(j.get("id", ""))
+            project = j.get("projectFolder") or {}
+            project_name = (
+                project.get("name", "") if isinstance(project, dict) else ""
+            )
             locs = ", ".join(x.get("cityName", "") for x in (j.get("locations") or [])
                              if isinstance(x, dict) and x.get("cityName"))
             dep = j.get("department") or {}
             mn, mx = j.get("minSalary"), j.get("maxSalary")
             comp = f"{mn}-{mx}" if (mn or mx) else ""
             out.append({
+                **j,
                 "title": j.get("title", ""),
                 "company": company,
                 "location": locs,
                 "dept": dep.get("name", "") if isinstance(dep, dict) else "",
                 "type": j.get("commitment", ""),
+                "projectName": project_name,
                 "date": j.get("publishedAt") or j.get("createdAt") or j.get("openedAt", ""),
                 "comp": comp,
                 "jd": _strip(j.get("jobDescription", "")),
@@ -89,6 +112,7 @@ def fetch(org, site, company, keyword="", pages=10, limit=50):
             })
         if len(jobs) < limit:
             break
+        time.sleep(random.uniform(0.5, 1.5))
     return out
 
 

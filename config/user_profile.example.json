@@ -1,0 +1,75 @@
+{
+  "profile_version": "1.0",
+  "candidate_summary": "2027 届控制工程硕士，目标为智能驾驶系统集成、测试开发与机器人系统岗位。",
+  "education": {
+    "graduation_year": 2027,
+    "highest_degree": "硕士",
+    "graduate_school": "示例大学",
+    "graduate_major": "控制工程",
+    "undergraduate_school": "示例大学",
+    "undergraduate_major": "自动化",
+    "related_fields": [
+      "自动化",
+      "控制工程",
+      "机器人",
+      "智能车辆"
+    ]
+  },
+  "career_goal": {
+    "primary_target_role": "智能驾驶系统集成与验证工程师",
+    "primary_directions": [
+      "智能驾驶系统集成",
+      "测试开发",
+      "机器人系统集成"
+    ],
+    "secondary_directions": [
+      "车辆控制",
+      "自动化测试"
+    ],
+    "preferred_locations": []
+  },
+  "role_preference_tiers": {
+    "highly_recommended": [
+      "智能驾驶系统集成",
+      "测试开发"
+    ],
+    "consider": [
+      "机器人系统集成",
+      "车辆控制"
+    ]
+  },
+  "technical_skills": {
+    "strong": [
+      "Python",
+      "C++",
+      "Linux",
+      "Git",
+      "系统集成",
+      "功能验证",
+      "自动驾驶问题定位"
+    ],
+    "proficient_or_project_based": [
+      "ROS2",
+      "CAN",
+      "PID",
+      "HIL",
+      "SIL",
+      "mviz"
+    ],
+    "basic_or_learning": [
+      "UDS",
+      "CANoe"
+    ],
+    "engineering_capabilities": [
+      "问题分析",
+      "版本回归",
+      "跨团队问题闭环",
+      "自动化测试脚本"
+    ]
+  },
+  "avoid_roles": [
+    "纯人工道路测试",
+    "纯行政项目管理",
+    "非技术项目管理"
+  ]
+}

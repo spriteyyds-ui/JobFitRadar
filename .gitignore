@@ -1,18 +1,95 @@
-# Python
+# Python caches and environments
 __pycache__/
 *.py[cod]
 *.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 .venv/
 venv/
 
-# 抓取输出/数据 —— 不提交（只开源工具，不分发抓来的数据）
-*.json
+# Private configuration and credentials
+.env
+.env.*
+!.env.example
+config/user_profile.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local application state and collected data
+.browser-profile/
+.jfr-*-browser/
+.ui-*/
+qa-client-user/
+*.db
+*.sqlite
+*.sqlite3
+*.jsonl
+*.dat
+trial.dat
+logs/
+backups/
+secrets/
+transfer/
 out/
 output/
 data/
-*.csv
+analysis/
 
-# OS / editor
+# Generated exports (the tool is open source; collected data is not)
+*.json
+*.csv
+*.xlsx
+*.html
+
+# Versioned configuration, templates, and sanitized fixtures
+!config/
+!config/*.json
+!config/user_profile.example.json
+config/user_profile.json
+!templates/
+!templates/*.html
+!tests/fixtures/
+!tests/fixtures/*.json
+
+# Build, packaging, deployment, and temporary QA artifacts
+build/
+dist/
+release/
+client-build-work/
+client-release/
+client-pycache*/
+pytest-temp/
+.pytest-*/
+.tmp-*/
+remote-deploy-*/
+deployment/
+v*-evidence/
+v*-pytest-*/
+v*-visual-qa-*/
+v*-form-*/
+v*-provisioning-*/
+v*_e2e_local.py
+*.tar.gz
+*.zip
+*.exe
+
+# Local QA previews and logs
+qa/
+qa-*.png
+*qa-*.png
+*.log
+*.err
+.impeccable/live/
+
+# Local launchers, OS, and editor files
+*.lnk
+*.url
 .DS_Store
+Thumbs.db
 .idea/
 .vscode/

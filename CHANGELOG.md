@@ -1,22 +1,25 @@
 # Changelog
 
-本项目遵循语义化版本。日期为发布日。
+本项目遵循语义化版本。尚未发布的变更记录在 `Unreleased`。
 
-## [1.1.0] - 2026-06-27
+## Unreleased
 
-首个开源版本。
+### 新增
 
-### 数据源
-- **全球 9 大 ATS**：Greenhouse · Ashby · Lever · Workday · SmartRecruiters · Recruitee · Breezy · BambooHR · Personio（给公司名 auto-probe 8 个 ATS）。
-- **4 个全球远程聚合板**：RemoteOK · Remotive · WeWorkRemotely · WorkingNomads（`--board`，跨公司）。
-- **中国 170 家企业官方门户**：飞书招聘 / Moka / 北森 三套通用解析 + 腾讯/网易/京东/百度/字节/宇树 自建（`--local`，数据驱动种子表 `companies.seed`）。北森系覆盖大型制造/车企/家电/装备巨头（追觅/奇瑞/零跑/京东方/三一…），是产业信号的重要补充。
+- 完整招聘 URL 识别和多来源路由；
+- 飞书、Moka、北森及常见 ATS 适配；
+- Playwright 通用浏览器兜底；
+- 目标毕业年份校招筛选、断点续传和采集对账；
+- 基于本地画像与 JSON 规则的可解释岗位评分；
+- JSON、CSV、Excel、离线 HTML 和历史报告导出；
+- 本地结果查看器、日志脱敏和输出目录并发保护；
+- 脱敏画像模板、GitHub Actions 测试和公开仓库文档。
 
-### 功能
-- 统一 15 字段 schema；`--json` 出全量（含完整 JD）；终端摘要按 公司/部门/地点 Top 聚合。
-- `--keyword`（逗号 OR，搜标题/部门/地点/JD/薪资）· `--recent-days` · `--limit` · `--list` · `--debug` · `--version`。
-- 加公司 = 往 `companies.seed` 加一行，零代码。
+### 变更
 
-### 安全 / 合规
-- SSL 默认验证证书（`HIRING_RADAR_INSECURE=1` 可在拦截式代理下关闭）。
-- local-parser 机制带安全护栏：解释器白名单 + 路径逃逸防护 + 参数注入防护 + 不用 shell。
-- 定位：个人 / 研究自用；只读公开岗位、不抓个人简历、不做公开聚合再分发（见 README「使用边界」）。
+- README 聚焦当前 JobFitRadar 工作流，移除上游旧版本的多语言文档；
+- 私人画像、采集结果、浏览器状态、构建包和 QA 产物统一排除在 Git 之外。
+
+## 1.1.0 - 2026-06-27
+
+上游 Hiring-Radar 首个开源版本，包含全球 ATS、国内招聘系统解析器、统一字段和命令行筛选。

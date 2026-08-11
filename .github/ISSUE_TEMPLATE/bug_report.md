@@ -1,26 +1,40 @@
 ---
-name: Bug / 某公司不工作了
-about: 报告一个 bug，或某个数据源/公司抓不到了（接口常变）
+name: Bug report / 适配器失效
+about: 报告程序错误或公开招聘来源失效
 title: "[bug] "
 labels: bug
 ---
 
-## 现象
-<!-- 哪个命令、哪个公司/数据源？比如 `--local nio` 报错 / 返回 0 岗 -->
+## 问题描述
 
-## 复现命令
-```
-python3 hiring_radar.py ...
+请说明发生了什么，以及你期望的结果。不要粘贴真实 Cookie、token、个人画像或未脱敏招聘数据。
+
+## 复现步骤
+
+```text
+1.
+2.
+3.
 ```
 
-## 期望 vs 实际
-- 期望：
-- 实际（贴报错或输出，可加 `--debug` 看 auto-probe 细节）：
+可附上已脱敏的命令，例如：
+
+```powershell
+python main.py --url "https://example.com/campus/jobs" --verbose
+```
 
 ## 环境
-- OS / Python 版本：
-- 是否走代理：
-- （Moka 系）是否已 `pip install pycryptodome`：
 
-## 备注
-<!-- 接口随时可能变；如果是某公司门户域名/orgId 变了，欢迎直接附上新值或提 PR 改 companies.seed -->
+- 操作系统：
+- Python 版本：
+- JobFitRadar commit：
+- 来源类型（飞书 / Moka / 北森 / ATS / generic）：
+- 是否使用 `--browser-mode`：
+
+## 已脱敏日志
+
+```text
+粘贴最小必要日志
+```
+
+安全问题不要创建公开 Issue，请阅读 `SECURITY.md`。

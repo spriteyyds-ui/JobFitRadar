@@ -1,0 +1,29 @@
+{
+  "code": 0,
+  "data": {
+    "job_post_list": [
+      {
+        "id": "job-001",
+        "title": "提前批-智能驾驶系统集成工程师",
+        "description": "负责智能驾驶系统集成与问题闭环。",
+        "requirement": "本科及以上，熟悉 C++、Python、Linux。",
+        "city_list": [{"name": "上海"}],
+        "job_function": {"name": "智能驾驶"},
+        "job_subject": {"id": "subject-redacted", "name": "脱敏校招项目"},
+        "recruit_type": {"name": "校园招聘"},
+        "job_post_info": {"required_degree": {"code": 2}}
+      },
+      {
+        "id": "job-002",
+        "title": "提前批-软件技术项目经理",
+        "description": "负责软件需求管理、开发计划、问题闭环和跨团队协调。",
+        "requirement": "硕士优先，有软件交付经验者优先。",
+        "city_list": [{"name": "北京"}],
+        "job_function": {"name": "项目管理"},
+        "recruit_type": {"name": "校园招聘"}
+      }
+    ],
+    "count": 2
+  },
+  "message": "ok"
+}

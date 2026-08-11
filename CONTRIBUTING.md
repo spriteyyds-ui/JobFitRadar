@@ -1,43 +1,51 @@
-# 贡献指南 / Contributing
+# 贡献指南
 
-欢迎补充更多公司、修接口。两类常见贡献：
+感谢你帮助改进 JobFitRadar。项目优先接受可复现、低频访问公开页面、带脱敏测试数据的修复。
 
-## 1. 加一家中国公司（零代码，改数据即可）
+## 开发环境
 
-编辑 `parsers/companies.seed`，加一行（管道 `|` 分隔，`#` 开头为注释）：
-
-```
-key | feishu | 公司名 | 门户域名
-key | moka   | 公司名 | orgId | siteId
-key | beisen | 公司名 | slug
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+Copy-Item config\user_profile.example.json config\user_profile.json
 ```
 
-- **飞书招聘**：门户域名形如 `{slug}.jobs.feishu.cn`。怎么找：搜公司「飞书招聘」或在其官网"招聘"链接里看跳转域名（slug 可能是随机串，必须实际找到，不能猜）。`website-path` 程序会自动探测；门户不在根路径时写成 `域名/path`（如 `xxx.jobs.feishu.cn/870797`）。
-- **Moka 摩卡**：`orgId` + `siteId` 都在社招页 URL `https://app.mokahr.com/social-recruitment/{orgId}/{siteId}` 里。
-- **北森 i-Talent**：门户 `{slug}.zhiye.com`，slug 多为公司英文名（dreame/chery/leapmotor…）。验真：`curl -s -o /dev/null -w '%{http_code}' https://{slug}.zhiye.com/` 非 404 即在网。**大型制造业/车企/家电/装备巨头多在北森**。
+浏览器采集相关的本地调试还需要：
 
-加完用 `python3 hiring_radar.py --local <key> --limit 5` 自测能返回岗位即可。
-
-## 2. 写一个新 parser（接一个新数据源）
-
-在 `parsers/` 下放一个脚本，它负责抓取、把岗位以 **JSON 数组**打到 **stdout**，本工具负责过滤/聚合/输出（取数与分析解耦）。
-
-- **输出格式**：`[{...}, {...}]` 或 `{"jobs": [...]}`。每条岗位 key 名灵活（会自动归一化），尽量含：
-  `title`(必需) · `company` · `location` · `dept` · `date` · `jd` · `url` · `id` · `comp`(薪资)
-- **入参**：脚本可接收命令行参数；注册时 `{keyword}` 会被替换成用户的首个关键词传入。
-- **注册**：
-  - 通用型（一个脚本覆盖多家，如 feishu/moka）→ 走 `companies.seed`。
-  - 单站型（一家一个，如腾讯/网易）→ 在 `hiring_radar.py` 的 `LOCAL_PARSERS` 加一行 `"key": {"command":"python3","args":["parsers/xxx.py","{keyword}"]}`。
-- **参考实现**：`parsers/tencent.py`（最简单的单站 JSON）、`parsers/feishu.py`（通用型 + 自动探测）、`parsers/moka.py`（带解密的通用型）。
-
-## 代码与合规
-
-- 纯标准库优先（Moka 解密用 `pycryptodome`）。SSL 默认验证证书；拦截式代理可设 `HIRING_RADAR_INSECURE=1`。
-- **只接「门开着」的公开接口**：不接需登录/验证码/主动反爬的来源。只读岗位信息，**不抓个人简历**。
-- 详见 README 的"使用边界"。
-
-## 自测
-
-```bash
-python3 tests/smoke_test.py      # 离线烟测：编译 + 注册表加载
+```powershell
+.\.venv\Scripts\python.exe -m playwright install chromium
 ```
+
+## 提交新数据源
+
+优先在现有架构内扩展：
+
+- 同一招聘系统的新公司入口：更新 `parsers/companies.seed` 或对应来源注册表；
+- 已知招聘系统的新协议：修改 `crawler/site_adapters.py` 或对应解析器；
+- 独立站点：在 `parsers/` 添加解析器，并在来源路由中注册；
+- 通用站点能力：修改 `crawler/generic_browser.py`，同时补充脱敏 fixture 和测试。
+
+解析结果至少应提供岗位标题；建议同时提供公司、城市、部门、职责、要求、岗位链接和稳定 ID。不要把真实 Cookie、token、签名、简历或未脱敏响应提交到仓库。
+
+## 质量要求
+
+提交前运行：
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m pytest -q
+.\.venv\Scripts\python.exe -X utf8 launcher.py --check
+.\.venv\Scripts\python.exe -X utf8 results_viewer.py --check
+.\.venv\Scripts\python.exe -m pip check
+```
+
+新增功能应包含覆盖正常路径和失败路径的测试。涉及真实网站的人工验证，请只在 Issue 或 Pull Request 中记录脱敏后的数量、错误类型和复现步骤，不要提交采集结果。
+
+## 合规要求
+
+- 只使用无需登录、用户正常浏览时可见的公开岗位信息；
+- 不绕过验证码、访问控制、签名或频率限制；
+- 保持低频请求，并尊重目标网站条款；
+- 日志和异常信息必须经过现有脱敏函数处理；
+- 不增加保存或打印浏览器 Cookie 的代码。
+
+安全漏洞请按 [SECURITY.md](SECURITY.md) 私下报告。

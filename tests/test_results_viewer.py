@@ -1,0 +1,253 @@
+import json
+import threading
+import time
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+
+import pytest
+
+import results_viewer
+from exporters.history_exporter import publish_history
+
+
+def _summary(host, company):
+    return {
+        "source": {
+            "kind": "generic",
+            "host": host,
+            "company": company,
+            "source_url": f"https://{host}/campus",
+        },
+        "server_count": 1,
+        "actual_count": 1,
+        "unique_count": 1,
+        "missing_count": 0,
+        "failed_pages": [],
+        "complete": True,
+    }
+
+
+def _job(identifier, title):
+    return {
+        "rank": 1,
+        "id": identifier,
+        "title": title,
+        "cities": ["上海"],
+        "job_function": "车辆控制",
+        "total_score": 80,
+        "recommendation": "重点推荐",
+        "direction_score": 24,
+        "skill_score": 20,
+        "experience_score": 16,
+        "education_score": 10,
+        "career_value_score": 7,
+        "hard_requirement_score": 3,
+        "matched_points": ["车辆控制"],
+        "gaps": [],
+        "hard_risks": [],
+        "description": "职责",
+        "requirement": "要求",
+        "source_url": "https://jobs.example.test/detail",
+        "recommendation_reason": "方向匹配",
+    }
+
+
+def test_local_viewer_deletes_history_with_same_origin_header(tmp_path, monkeypatch):
+    template = results_viewer.ROOT / "templates" / "report.html"
+    publish_history(
+        tmp_path,
+        [_job("first", "甲岗位")],
+        _summary("first.example.test", "甲公司"),
+        template_path=template,
+    )
+    publish_history(
+        tmp_path,
+        [_job("second", "乙岗位")],
+        _summary("second.example.test", "乙公司"),
+        template_path=template,
+    )
+    monkeypatch.setattr(results_viewer, "OUTPUT_DIR", tmp_path)
+    monkeypatch.setattr(results_viewer, "REPORT_TEMPLATE", template)
+
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", 0),
+        results_viewer.ReportRequestHandler,
+    )
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        request = urllib.request.Request(
+            (
+                f"http://127.0.0.1:{server.server_address[1]}"
+                "/api/history/second.example.test"
+            ),
+            method="DELETE",
+            headers={"X-Job-Finder": "history-delete"},
+        )
+        with urllib.request.urlopen(request, timeout=5) as response:
+            payload = json.load(response)
+        last_request = urllib.request.Request(
+            (
+                f"http://127.0.0.1:{server.server_address[1]}"
+                "/api/history/first.example.test"
+            ),
+            method="DELETE",
+            headers={"X-Job-Finder": "history-delete"},
+        )
+        with urllib.request.urlopen(last_request, timeout=5) as response:
+            last_payload = json.load(response)
+        with urllib.request.urlopen(last_request, timeout=5) as response:
+            repeated_payload = json.load(response)
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+    assert payload["ok"] is True
+    assert payload["remaining"] == 1
+    assert last_payload["ok"] is True
+    assert last_payload["remaining"] == 0
+    assert repeated_payload["ok"] is True
+    assert repeated_payload["already_deleted"] is True
+    assert len(list((tmp_path / "history_trash").iterdir())) == 2
+    assert "暂无历史分析" in (
+        tmp_path / "report.html"
+    ).read_text(encoding="utf-8")
+
+
+def test_local_viewer_starts_analysis_and_reports_completion(tmp_path, monkeypatch):
+    captured = {}
+
+    def fake_run(args):
+        captured["url"] = args.url
+        captured["output_dir"] = args.output_dir
+        return 0
+
+    monkeypatch.setattr(results_viewer, "OUTPUT_DIR", tmp_path)
+    monkeypatch.setattr(results_viewer.job_finder, "run", fake_run)
+    monkeypatch.setattr(
+        results_viewer,
+        "ANALYSIS_TASK",
+        results_viewer.AnalysisTaskManager(),
+    )
+
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", 0),
+        results_viewer.ReportRequestHandler,
+    )
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        body = json.dumps(
+            {"url": "https://jobs.example.test/campus?project=2027"}
+        ).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{server.server_address[1]}/api/analysis",
+            data=body,
+            method="POST",
+            headers={
+                "Content-Type": "application/json",
+                "X-Job-Finder": "analysis-start",
+            },
+        )
+        with urllib.request.urlopen(request, timeout=5) as response:
+            accepted = json.load(response)
+
+        status = {}
+        for _ in range(100):
+            with urllib.request.urlopen(
+                (
+                    f"http://127.0.0.1:{server.server_address[1]}"
+                    "/api/analysis/status"
+                ),
+                timeout=5,
+            ) as response:
+                status = json.load(response)
+            if status["status"] != "running":
+                break
+            time.sleep(0.01)
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+    assert accepted["status"] == "running"
+    assert status["ok"] is True
+    assert status["status"] == "succeeded"
+    assert status["report"] == "/report.html"
+    assert captured == {
+        "url": "https://jobs.example.test/campus?project=2027",
+        "output_dir": tmp_path,
+    }
+
+
+def test_local_viewer_rejects_unsafe_analysis_request(tmp_path, monkeypatch):
+    monkeypatch.setattr(results_viewer, "OUTPUT_DIR", tmp_path)
+    monkeypatch.setattr(
+        results_viewer,
+        "ANALYSIS_TASK",
+        results_viewer.AnalysisTaskManager(),
+    )
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", 0),
+        results_viewer.ReportRequestHandler,
+    )
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        body = json.dumps({"url": "http://jobs.example.test/campus"}).encode(
+            "utf-8"
+        )
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{server.server_address[1]}/api/analysis",
+            data=body,
+            method="POST",
+            headers={
+                "Content-Type": "application/json",
+                "X-Job-Finder": "analysis-start",
+            },
+        )
+        try:
+            urllib.request.urlopen(request, timeout=5)
+            raise AssertionError("unsafe URL should be rejected")
+        except urllib.error.HTTPError as exc:
+            status_code = exc.code
+            payload = json.load(exc)
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+    assert status_code == 400
+    assert payload["ok"] is False
+    assert "https://" in payload["message"]
+
+
+def test_viewer_builds_an_empty_start_page(tmp_path, monkeypatch):
+    template = results_viewer.ROOT / "templates" / "report.html"
+    monkeypatch.setattr(results_viewer, "OUTPUT_DIR", tmp_path)
+    monkeypatch.setattr(results_viewer, "REPORT_TEMPLATE", template)
+
+    report = results_viewer.ensure_report()
+    html = report.read_text(encoding="utf-8")
+
+    assert report == tmp_path / "report.html"
+    assert "启动校招分析" in html
+    assert 'data-view-panel="start"' in html
+
+
+def test_viewer_server_refuses_to_share_an_occupied_port():
+    first = results_viewer.ExclusiveThreadingHTTPServer(
+        ("127.0.0.1", 0),
+        results_viewer.ReportRequestHandler,
+    )
+    port = int(first.server_address[1])
+    try:
+        with pytest.raises(OSError):
+            results_viewer.ExclusiveThreadingHTTPServer(
+                ("127.0.0.1", port),
+                results_viewer.ReportRequestHandler,
+            )
+    finally:
+        first.server_close()

@@ -1,216 +1,178 @@
-<p align="center"><b>简体中文</b> | <a href="README_en.md">English</a> | <a href="README_ko.md">한국어</a> | <a href="README_es.md">Español</a> | <a href="README_fr.md">Français</a> | <a href="README_de.md">Deutsch</a> | <a href="README_pt.md">Português</a> | <a href="README_ru.md">Русский</a> | <a href="README_ar.md">العربية</a></p>
+# JobFitRadar（求职推荐器）
 
-<h1 align="center">Hiring Radar · 招聘雷达</h1>
+一个本地运行、规则透明的校招岗位采集与匹配工具。输入公开招聘页面 URL，JobFitRadar 会识别招聘系统、低频采集岗位、筛选目标毕业年份，并根据你的本地画像生成可解释的岗位排名、Excel 和离线 HTML 报告。
 
-<p align="center">
-  <b>AI 驱动的全球招聘信息雷达 —— 扫描全球与中国的在招岗位，用来找工作、读产业风向。</b><br>
-  An AI-powered radar for the global job market — scanning open roles worldwide and in China, for job hunting and industry signals.
-</p>
+项目不调用在线大模型 API；岗位评分由可审查的 JSON 规则完成。个人画像、浏览器状态和采集结果默认只保存在本机，不进入 Git。
 
-<p align="center">
-  <img src="https://img.shields.io/badge/version-1.1.0-blue.svg" alt="version 1.1.0">
-  <img src="https://img.shields.io/badge/python-3.8+-blue.svg" alt="Python 3.8+">
-  <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT">
-  <img src="https://img.shields.io/badge/全球-9_ATS_+_4_聚合板-orange.svg" alt="Global">
-  <img src="https://img.shields.io/badge/中国-170_家官方门户-red.svg" alt="China">
-  <img src="https://img.shields.io/badge/依赖-纯标准库-lightgrey.svg" alt="stdlib">
-</p>
+## 核心能力
 
-<p align="center">
-  <a href="#这是什么">这是什么</a> ·
-  <a href="#能力-features">能力</a> ·
-  <a href="#快速开始">快速开始</a> ·
-  <a href="#输出字段">输出字段</a> ·
-  <a href="#工作原理">工作原理</a> ·
-  <a href="#覆盖来源">覆盖来源</a>
-</p>
+- 自动识别飞书招聘、Moka、北森以及常见海外 ATS；
+- 专用适配器失败时，使用 Playwright 浏览器从公开页面进行通用采集；
+- 支持分页、去重、失败重试、断点续传和采集数量对账；
+- 按毕业年份和招聘类型筛选正式校招，排除明确的实习岗位；
+- 综合岗位职责、任职要求、城市、职能和学历要求进行可解释评分；
+- 输出 JSON、CSV、Excel 和完全离线的交互式 HTML 报告；
+- 对日志、URL 和查询参数中的常见敏感字段进行脱敏。
 
----
+## 工作流程
 
-## 这是什么
-
-**Hiring Radar 是一个面向 AI 的招聘数据工具——它让 AI（Claude Code / ChatGPT / 任意 agent）能直接读取全球 + 中国公司的官方在招岗位。** 它直接读公司自己的官方招聘系统（ATS）公开接口，把在招岗位聚合成**结构化数据**喂给 AI 分析。不是又一个要你注册登录的招聘网站——它在你本地跑，一条命令查全球任意一家公司、一个赛道、或跨公司广撒网，**零账号、零配置**。
-
-公司用的招聘系统（Greenhouse / Ashby / Lever / 飞书招聘 / Moka / 北森…）都有**前端自己调用的公开接口**，带完整 JD、部门、地点、发布日期、薪资。Hiring Radar 读的就是这些公开接口，几秒拉回岗位，干净、快、可直接喂给 AI 做分析。
-
-两类用法：
-
-- 🔎 **求职 / 看「哪里在招人」（主）**：某个方向现在哪些公司在招、在哪个城市、给多少薪。
-- 📈 **产业 / 投资「领先信号」（小应用）**：招聘往往比财报早几个月暴露公司战略——在哪扩产、招什么方向、招到哪个阶段（≈ 离量产多近）。详见 [产业信号应用](#-产业信号应用小)。
-
-覆盖 **9 大主流 ATS + 4 个全球远程聚合板 + 中国 170 家企业官方门户**——尤其补齐了**中国**（飞书招聘 / Moka / 北森 三套通用解析 + 腾讯/网易/京东/百度/字节/宇树 自建），这是大多数同类工具的空白。
-
-**全球大牌只需一个公司名即可查到**，例如 NVIDIA · OpenAI · Anthropic · Stripe · Databricks · Coinbase · Reddit · Discord · Cloudflare · Notion · Scale AI · Figure · Perplexity · 1X · Cohere · GitLab 等等。
-
-> ⚠️ 它读的是**企业主动公开的岗位信息**，不抓个人简历、不碰需要登录的内容。自用、低频、做个有礼貌的访客。详见 [使用边界 / 合规](#-使用边界--合规)。
-
-## 能力 Features
-
-| 能力 | 说明 |
-|---|---|
-| **全⁠球⁠ ⁠p⁠e⁠r⁠-⁠c⁠o⁠m⁠p⁠a⁠n⁠y** | 凭公司名自动探测 8 个 ATS（Greenhouse/Ashby/Lever/SmartRecruiters/Recruitee/Breezy/BambooHR/Personio），命中即出完整 JD + 部门 + 地点 + 日期 + 薪资 |
-| **全⁠球⁠远⁠程⁠聚⁠合⁠板** | `--board` 跨公司广撒网：RemoteOK / Remotive / WeWorkRemotely / WorkingNomads |
-| **中⁠国⁠ ⁠1⁠7⁠0⁠ ⁠家** | `--local` 直查：飞书招聘 / Moka / 北森 三套**通用**解析（加公司=加一行）+ 6 家大厂自建。覆盖具身智能 / 大模型 / 半导体 / 车厂 / 储能光伏 / 量化 / 外企 / 游戏 等赛道 |
-| **关⁠键⁠词⁠ ⁠/⁠ ⁠时⁠间⁠过⁠滤** | `--keyword a,b,c`（逗号 OR，搜标题/部门/地点/JD/薪资）· `--recent-days N` 只看近期新发 |
-| **统⁠一⁠结⁠构⁠化⁠输⁠出** | 15 字段统一 schema；`--json` 出全量（含完整 JD），喂给后续 AI 分析 |
-| **终⁠端⁠聚⁠合⁠摘⁠要** | 默认按「公司 / 部门 / 地点 Top」聚合 + 岗位列表，一眼看清谁在哪扩 |
-| **数⁠据⁠驱⁠动⁠扩⁠展** | 中国公司清单是一张种子表 `companies.seed`，**加公司=加一行，零代码** |
-| **纯⁠标⁠准⁠库** | 单入口脚本，零依赖（仅 Moka 解析需 `pycryptodome`），任意 `python3` 可跑 |
+```text
+招聘 URL
+   ↓
+来源识别 → 专用适配器 → 通用浏览器兜底
+   ↓
+分页采集 → 去重/断点 → 校招年份筛选
+   ↓
+字段规范化 → 本地规则评分
+   ↓
+JSON / CSV / Excel / 离线 HTML
+```
 
 ## 快速开始
 
-```bash
-git clone https://github.com/simonlin1212/Hiring-Radar.git
-cd Hiring-Radar
-pip install pycryptodome      # 可选，仅查 Moka 系中国公司时需要
+要求 Python 3.11 或更高版本。Windows PowerShell 示例：
 
-python3 hiring_radar.py --list             # 列出所有可查的公司 / 聚合板
+```powershell
+git clone <你的仓库地址>
+cd <仓库目录>
+
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m playwright install chromium
+
+Copy-Item config\user_profile.example.json config\user_profile.json
 ```
 
-```bash
-# 1) 全球公司：公司名直接查（内置 figure/1x/anthropic/openai/scale/nvidia），或任意公司名 auto-probe
-python3 hiring_radar.py figure
-python3 hiring_radar.py anthropic --keyword research
-python3 hiring_radar.py --greenhouse <slug>          # 显式指定 ATS
-python3 hiring_radar.py --workday host,tenant,site
+复制画像模板后，先编辑 `config/user_profile.json` 中的毕业年份、目标方向、技能和城市偏好。这个文件已被 `.gitignore` 排除，不会被意外提交。
 
-# 2) 中国公司：--local <key>（key 见 --list）
-python3 hiring_radar.py --local agibot --keyword 机器人      # 智元机器人(飞书系)
-python3 hiring_radar.py --local cambricon --keyword 大模型   # 寒武纪(Moka系)
-python3 hiring_radar.py --local dreame --keyword 产品        # 追觅(北森系)
-python3 hiring_radar.py --local tencent --keyword 算法       # 腾讯(自建)
+运行一次完整分析：
 
-# 3) 聚合板：跨公司「哪里招人」
-python3 hiring_radar.py --board all --keyword "AI engineer"
-
-# 4) 全量结构化输出（含完整 JD），喂分析
-python3 hiring_radar.py --local zhipu --keyword 大模型 --json > out.json
+```powershell
+.\.venv\Scripts\python.exe -X utf8 main.py --url "https://example.com/campus/jobs"
 ```
 
-**通用参数**：`--keyword` · `--recent-days N` · `--limit N` · `--json` · `--list` · `--debug`（排错）· `--script <path>`（临时跑某个 parser）
+完成后打开 `output/report.html`，或启动本地结果查看器：
 
-## 输出字段
-
-`title · company · dept · team · location · remote · type · date · date_updated · req_id · comp(薪资) · jd(完整) · url · apply_url · id`（共 15 字段）
-
-GH / Ashby / Lever / 飞书 / Moka / 北森 / 腾讯 / 网易 / 京东 / 百度 一般含完整 JD；Workday 与个别 Moka 租户列表无 JD（仅标题/部门/地点/日期）。`--json` 出全量。
-
-## 工作原理
-
-```
-一个公司名 / 赛道关键词
-        │
-        ▼
-┌──────────────────┐
-│  选数据源(自动)  │  全球: 9 ATS 公开 API / 4 远程聚合板
-│                  │  中国: 飞书 / Moka / 北森 / 大厂自建
-└────────┬─────────┘
-         │
-┌────────▼─────────┐
-│  归一化 + 过滤    │  统一 15 字段；关键词 / 地点 / 时间筛
-└────────┬─────────┘
-         │
-    ┌────┴────┐
-    ▼         ▼
- 终端摘要    --json 全量
-(公司/部门/  (含完整 JD,
- 地点 Top)    喂 AI 分析)
+```powershell
+.\.venv\Scripts\python.exe -X utf8 results_viewer.py
 ```
 
-各家 ATS 都有**前端自己调用的公开 JSON 接口**（如 Greenhouse `boards-api.greenhouse.io/v1/boards/<slug>/jobs`、飞书招聘 `<slug>.jobs.feishu.cn/api/v1/search/job/posts`）。本工具直接读这些公开接口并归一化，**不抓需登录的内容、不破解登录/鉴权/验证码**。
+## 命令行用法
 
-> **关于 Moka（诚实说明）**：Moka 系公司的接口对响应做了一层轻量前端混淆（AES-128-CBC，密钥与 IV 都随其公开前端下发）。本工具用这些**前端自带的公开值**还原出与浏览器所见**完全相同的公开岗位列表**——不破解登录、不绕鉴权。这层混淆并非访问控制，但严格说属「还原前端处理」，比纯读 JSON 略灰，**仅供本地研究自用、自担风险**。想要最干净的合规姿态，删 `companies.seed` 里所有 `moka` 行 + 主程序 `LOCAL_PARSERS` 内置的 `yostar`/`tesla-cn` 两行即可，其余来源不受影响。
+```powershell
+# 采集、筛选、评分并导出
+python main.py --url "完整招聘 URL"
 
-## 覆盖来源
+# 只采集和规范化
+python main.py --url "完整招聘 URL" --crawl-only
 
-**全球 ATS（按公司名 auto-probe，支持 9 大系统）**
-Greenhouse · Ashby · Lever · Workday · SmartRecruiters · Recruitee · Breezy · BambooHR · Personio
+# 分析已有岗位 JSON
+python main.py --input output\jobs_raw.json --analyze-only
 
-头部大牌只需公司名即可（均实测可抓），例如：
-**NVIDIA · OpenAI · Anthropic · Stripe · Databricks · Coinbase · Reddit · Discord · Cloudflare · Notion** · Scale AI · Figure · Perplexity · 1X · Cohere · GitLab …
+# 使用指定画像或评分规则
+python main.py --url "完整招聘 URL" `
+  --profile path\to\profile.json `
+  --rules path\to\scoring_rules.json
 
-**全球远程聚合板（`--board`）**
-RemoteOK · Remotive · WeWorkRemotely · WorkingNomads · `all`（合并）
-
-**中国 170 家（`--local`，企业官方门户，数据驱动种子表）**
-- **飞书招聘系**：理想 / 小鹏 / 蔚来 / 智元机器人 / 银河通用 / 星动纪元 / 月之暗面 / MiniMax / 智谱 / 小马智行 / 禾赛 / 安克 / 影石 …
-- **Moka 系**：鹰角 / 完美世界 / 莉莉丝 / 壁仞 / 寒武纪 / 幻方量化 / 九坤 / SHEIN / 博世 / 施耐德 …
-- **北森系**（大型制造/车企/家电/装备巨头多在此）：追觅 / 奇瑞 / 零跑 / 京东方 / 三一 …
-- **大厂自建**：腾讯 / 网易 / 京东 / 百度 / 字节跳动 / 宇树科技
-
-> 完整名单：`python3 hiring_radar.py --list`
-
-## 加公司 = 加一行（零代码）
-
-中国公司清单在 `parsers/companies.seed`（管道 `|` 分隔），程序启动自动加载。新增一家只加一行：
-
-```
-key | feishu | 公司名 | 门户域名(如 nio.jobs.feishu.cn)
-key | moka   | 公司名 | orgId | siteId        # 两者在 app.mokahr.com/social-recruitment/{orgId}/{siteId} URL 里
-key | beisen | 公司名 | slug                  # 门户 {slug}.zhiye.com，如 dreame → dreame.zhiye.com
+# 强制使用浏览器兜底
+python main.py --url "完整招聘 URL" --browser-mode
 ```
 
-接一个**全新数据源**（写个新 parser）见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+查看完整参数：
 
-## 产业信号应用（小）
-
-招聘是**领先指标**：公司在哪扩产、招什么方向、招到哪个阶段，往往比财报早几个月暴露战略。例如——
-
-- 招产线开发 = 线还在搭；招质检/维护 = 准备持续生产；招夜班 = 两班倒上量临近；招来料质检/供应商质量 = 外部供应商进厂认证。
-- 用 `--local <公司> --keyword 工厂,产线,量产` 看制造侧扩张；用 `--recent-days` 看近期新发；建议对核心标的做**月度对比**看环比节奏。
-
-> ⚠️ **招聘 ≠ 产量**：岗位是「投入」非「产出」，中间隔着良率/爬坡/供应链；「在招」也可能是储备或反信号。结论当**信号参考**，非投资建议。
-
-## 项目结构
-
-```
-Hiring-Radar/
-├── hiring_radar.py        # 主程序（单入口）：全球 ATS / 聚合板 + 调度 + 归一化
-├── parsers/               # 中国 / 自建源解析器
-│   ├── feishu.py          # 飞书招聘（通用）
-│   ├── moka.py            # Moka 摩卡（通用，需 pycryptodome）
-│   ├── beisen.py          # 北森（通用）
-│   ├── tencent / netease / jd / baidu / bytedance / unitree .py   # 大厂自建
-│   └── companies.seed     # 中国公司种子表（加公司=加一行）
-├── tests/smoke_test.py    # 离线烟测（CI 可跑）
-├── requirements.txt · CONTRIBUTING.md · CHANGELOG.md · LICENSE
+```powershell
+python main.py --help
 ```
 
-## 技术栈与依赖
+## 支持的数据源
 
-- **Python 3.8+**，核心纯标准库（urllib / json / re / ssl / argparse / xml.etree）
-- **`pycryptodome`**：仅 Moka 系解析需要（`pip install pycryptodome`）
-- 联网即可（部分国际站点可能需代理）；SSL 默认验证证书，拦截式代理可设 `HIRING_RADAR_INSECURE=1`
+项目内置以下来源的识别或适配能力：
 
-## 使用边界 / 合规
+- 国内招聘系统：飞书招聘、Moka、北森；
+- 国内站点解析器：百度、字节跳动、腾讯、网易、京东、宇树科技等；
+- 常见 ATS：Greenhouse、Ashby、Lever、SmartRecruiters、Recruitee、Breezy、BambooHR、Personio、Workday；
+- 未知 HTTPS 招聘站点：尝试从公开 XHR/Fetch 响应、SSR 数据、JSON-LD `JobPosting` 或同域岗位链接中识别岗位。
 
-这是一个 **个人 / 研究自用 + 开源** 的本地工具。请负责任地使用：
+招聘网站接口会变化，通用模式也无法保证兼容所有站点。需要登录、出现验证码、没有公开结构化岗位数据或无法由正常网页交互触发的数据源会明确失败，不会尝试绕过访问控制。
 
-- **只读「岗位信息」，不抓简历 / 任何个人信息**（碰个人信息踩 PIPL，禁止）。
-- **只读公开、无需登录的接口**：遇到登录墙 / 验证码 / 主动反爬的站点，**不绕过**——本工具刻意不覆盖这类来源。
-- **仅本地运行**：不含任何托管 / 上传 / 服务端；`--json` 只落到你本地。若把数据二次发布，需你自行评估合规。
-- **低频、当个有礼貌的访客**；不商用转卖数据。「公开可见」≠「可随意聚合再发布」——大规模抓取并公开转载他人数据在多地（含中国《反不正当竞争法》判例）可能构成不正当竞争。
+## 配置
 
-## 免责声明
+### 个人画像
 
-1. **你掌控你的数据。** 工具在你本地运行，不收集、不上传任何数据。
-2. **你遵守第三方条款。** 须遵守你访问的各招聘平台 ToS；不得用本工具骚扰雇主或冲击其系统。
-3. **结论仅供参考。** 招聘数据是信号，非事实；产业/投资判断自负其责，本工具不对任何后果负责。
+公开模板位于 `config/user_profile.example.json`。实际使用的 `config/user_profile.json` 只保存在本地，主要字段包括：
 
-本软件以 [MIT 许可](LICENSE) 「按现状」提供，不作任何担保。
+- `education.graduation_year`：目标校招毕业年份；
+- `career_goal.primary_directions`：重点岗位方向；
+- `career_goal.preferred_locations`：城市偏好，留空表示不加城市权重；
+- `technical_skills`：按熟练度分层的技能；
+- `avoid_roles`：希望降低优先级的岗位类型。
 
-## 赞赏
+### 评分规则
 
-如果这个工具帮到了你，欢迎请作者喝杯咖啡。
+`config/scoring_rules.json` 包含方向、技能、经历、学历、成长价值和硬性门槛等评分规则。规则可直接审查和修改，不依赖黑盒模型。
 
-<p align="center">
-  <a href="https://buymeacoffee.com/simonlin1212"><img src="./assets/bmc-qr.png" width="180" alt="Buy Me a Coffee"></a>
-</p>
+## 输出目录
 
-## License
+默认输出到 `output/`：
 
-[MIT](LICENSE)
+| 文件 | 内容 |
+|---|---|
+| `jobs_all_raw.json` | 采集到的全部原始岗位 |
+| `jobs_raw.json` | 校招筛选后的原始岗位 |
+| `jobs_normalized.json` | 统一字段后的岗位 |
+| `jobs_ranked.csv` | 按匹配度排序的 CSV |
+| `jobs_ranked.xlsx` | 含分项得分和链接的 Excel |
+| `report.html` | 离线交互报告 |
+| `crawl_summary.json` | 服务端数量、去重、筛选和失败页对账 |
+| `raw_pages/` | 用于断点续传的逐页响应 |
+| `history/` | 按招聘入口保存的历史报告 |
 
-一个把全球与中国公司官方在招岗位聚合到一处的本地工具。欢迎 PR 补充更多公司 / 数据源（见 [CONTRIBUTING.md](CONTRIBUTING.md)）。
+`output/` 已被 Git 忽略。请不要把真实岗位数据、个人画像或浏览器用户目录提交到公开仓库。
 
-**作者：** Simon 林 · X [@linsizhen](https://x.com/linsizhen) · 邮箱：[simonlin0423@gmail.com](mailto:simonlin0423@gmail.com)
+## 开发与测试
+
+安装开发依赖：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+运行检查：
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m pytest -q
+.\.venv\Scripts\python.exe -X utf8 launcher.py --check
+.\.venv\Scripts\python.exe -X utf8 results_viewer.py --check
+.\.venv\Scripts\python.exe -m pip check
+```
+
+目录职责：
+
+```text
+crawler/     来源识别、采集、分页、断点与安全处理
+parsers/     继承及扩展的数据源解析器
+matcher/     本地规则评分
+exporters/   JSON、CSV、Excel、HTML 与历史报告
+config/      公开评分规则和脱敏画像模板
+templates/   离线报告模板
+tests/       离线单元与集成测试
+```
+
+贡献新来源或修复适配器前，请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 安全与使用边界
+
+- 只处理用户提供的公开招聘入口，保持低频访问；
+- 不保存或打印 Cookie，不逆向站点签名，不绕过验证码；
+- 常见 token、session、signature、csrf 和 cookie 参数会在日志中脱敏；
+- 浏览器捕获的翻页请求上下文只保留在当前进程内存中；
+- 采集结果仅用于个人求职研究，请遵守目标网站条款和适用法律；
+- 报告中的评分是辅助判断，不代表招聘方结论。
+
+安全问题请参阅 [SECURITY.md](SECURITY.md)。
+
+## 上游与许可
+
+本项目基于 [Hiring-Radar](https://github.com/simonlin1212/Hiring-Radar) 的 MIT 许可代码继续开发，保留其多招聘系统适配思路，并增加完整 URL 识别、浏览器兜底、校招筛选、断点保存、个人画像评分和离线报告。
+
+代码采用 [MIT License](LICENSE)。招聘数据及页面内容归对应网站和发布企业所有。
