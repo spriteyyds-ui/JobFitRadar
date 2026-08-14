@@ -6,12 +6,12 @@ import json
 import logging
 import re
 import shutil
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from .source_router import SourceSpec
 from .url_parser import PortalConfig
+from time_utils import beijing_stamp
 
 
 def feishu_resume_identity(config: PortalConfig) -> dict[str, Any]:
@@ -41,7 +41,7 @@ def _archive_target(raw_pages_dir: Path, meta: dict[str, Any]) -> Path:
     archive_root = raw_pages_dir.parent / "raw_pages_archive"
     archive_root.mkdir(parents=True, exist_ok=True)
     source = _safe_label(meta.get("host") or meta.get("kind"))
-    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    stamp = beijing_stamp()
     target = archive_root / f"{stamp}_{source}"
     suffix = 2
     while target.exists():

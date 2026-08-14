@@ -11,6 +11,7 @@ from typing import Any, Iterable
 
 from .html_report import write_html_report
 from .json_exporter import write_json
+from time_utils import beijing_iso, beijing_stamp, format_beijing
 
 SNAPSHOT_FILES = (
     "jobs_all_raw.json",
@@ -127,6 +128,7 @@ def _navigation(
             "label": entry["label"],
             "job_count": len(entry["jobs"]),
             "updated_at": entry["updated_at"],
+            "updated_at_display": format_beijing(entry["updated_at"]),
             "href": (
                 f"history/{entry['key']}/report.html"
                 if from_root
@@ -293,7 +295,7 @@ def delete_history_snapshot(
     source_dir = history_dir / key
     trash_dir = output_dir / "history_trash"
     trash_dir.mkdir(parents=True, exist_ok=True)
-    stamp = (now or datetime.now().astimezone()).strftime("%Y%m%d_%H%M%S_%f")
+    stamp = beijing_stamp(now, timespec="%Y%m%d_%H%M%S_%f")
     archived = trash_dir / f"{stamp}_{key}"
     shutil.move(str(source_dir), str(archived))
 
@@ -337,7 +339,7 @@ def publish_history(
 
     ranked = list(jobs)
     key = history_key(summary)
-    timestamp = (now or datetime.now().astimezone()).isoformat(timespec="seconds")
+    timestamp = beijing_iso(now)
     history_dir = output_dir / "history"
     snapshot_dir = history_dir / key
     snapshot_dir.mkdir(parents=True, exist_ok=True)

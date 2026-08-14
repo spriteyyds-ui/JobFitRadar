@@ -1376,7 +1376,8 @@
     .history-trigger { min-width: 0; color: var(--primary); background: var(--surface); }
     .history-trigger > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sort-trigger { color: var(--primary); background: var(--primary-soft); border-color: color-mix(in oklch, var(--primary) 28%, var(--border)); }
-    .dropdown-chevron { flex: 0 0 auto; color: currentColor; font-size: 1.1rem; line-height: 1; }
+    .dropdown-chevron { flex: 0 0 auto; width: 16px; height: 16px; color: currentColor; transform: rotate(0deg); transform-origin: center; transition: transform 180ms var(--ease-out-quart); }
+    .custom-trigger[aria-expanded="true"] .dropdown-chevron { transform: rotate(180deg); }
     .custom-menu { position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; display: grid; width: min(420px, calc(100vw - 48px)); max-height: min(420px, calc(100dvh - 120px)); gap: 3px; overflow-y: auto; padding: 6px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: 0 8px 18px -10px oklch(0.22 0.05 250 / .55); scrollbar-gutter: stable; }
     .sort-menu { width: 100%; min-width: 190px; }
     .custom-option { display: grid; width: 100%; gap: 3px; padding: 9px 10px; color: var(--text-soft); text-align: left; background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); font: inherit; cursor: pointer; }
@@ -1581,7 +1582,7 @@
           <div class="history-panel" id="history-panel" hidden>
             <div class="history-picker" id="history-picker">
               <span class="history-label">分析记录</span>
-              <button class="custom-trigger history-trigger" id="history-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="history-menu"><span id="history-trigger-label">当前分析</span><span class="dropdown-chevron" aria-hidden="true">⌄</span></button>
+              <button class="custom-trigger history-trigger" id="history-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="history-menu"><span id="history-trigger-label">当前分析</span><svg class="dropdown-chevron" aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="m3.5 6 4.5 4 4.5-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="custom-menu history-menu" id="history-menu" role="listbox" hidden></div>
             </div>
             <input id="history-select" class="visually-hidden" type="text" tabindex="-1" aria-hidden="true">
@@ -1763,7 +1764,7 @@
             <div class="section-heading"><div><h2 id="priority-title">优先岗位</h2><p>优先显示达到推荐阈值且没有硬性风险的岗位；暂无达标项时显示排名前三供人工核对。</p></div><button class="secondary-button compact" id="reset-priority" type="button">重置筛选</button></div>
             <div class="job-toolbar" role="search" aria-label="筛选优先岗位">
               <label class="field"><span>筛选岗位</span><input id="priority-search" type="search" placeholder="搜索岗位名称、城市或职能"></label>
-              <div class="field"><span>排序</span><div class="custom-select sort-picker" id="priority-sort-picker" data-select="priority-sort"><button class="custom-trigger sort-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="priority-sort-menu"><span data-select-label>推荐排名</span><span class="dropdown-chevron" aria-hidden="true">⌄</span></button><div class="custom-menu sort-menu" id="priority-sort-menu" role="listbox" hidden></div></div></div>
+              <div class="field"><span>排序</span><div class="custom-select sort-picker" id="priority-sort-picker" data-select="priority-sort"><button class="custom-trigger sort-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="priority-sort-menu"><span data-select-label>推荐排名</span><svg class="dropdown-chevron" aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="m3.5 6 4.5 4 4.5-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="custom-menu sort-menu" id="priority-sort-menu" role="listbox" hidden></div></div></div>
             </div>
             <div class="result-toolbar"><span id="priority-result-count" aria-live="polite"></span><span>选择岗位行查看完整匹配证据</span></div>
             <div class="job-table-wrap" id="priority-jobs"></div>
@@ -1775,7 +1776,7 @@
             <div class="section-heading"><div><h2 id="ranking-title">全部岗位</h2><p>一级列表保留比较岗位所需的摘要，完整证据和岗位内容在详情页查看。</p></div><button class="secondary-button compact" id="reset-jobs" type="button">重置筛选</button></div>
             <div class="job-toolbar" role="search" aria-label="筛选全部岗位">
               <label class="field"><span>筛选岗位</span><input id="jobs-search" type="search" placeholder="搜索岗位名称、城市或职能"></label>
-              <div class="field"><span>排序</span><div class="custom-select sort-picker" id="jobs-sort-picker" data-select="jobs-sort"><button class="custom-trigger sort-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="jobs-sort-menu"><span data-select-label>推荐排名</span><span class="dropdown-chevron" aria-hidden="true">⌄</span></button><div class="custom-menu sort-menu" id="jobs-sort-menu" role="listbox" hidden></div></div></div>
+              <div class="field"><span>排序</span><div class="custom-select sort-picker" id="jobs-sort-picker" data-select="jobs-sort"><button class="custom-trigger sort-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="jobs-sort-menu"><span data-select-label>推荐排名</span><svg class="dropdown-chevron" aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="m3.5 6 4.5 4 4.5-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="custom-menu sort-menu" id="jobs-sort-menu" role="listbox" hidden></div></div></div>
             </div>
             <div class="result-toolbar"><span id="jobs-result-count" aria-live="polite"></span><span>选择岗位行查看完整匹配证据</span></div>
             <div class="job-table-wrap" id="all-jobs"></div>
@@ -1878,7 +1879,7 @@
           option.tabIndex = entry.active ? 0 : -1;
           option.innerHTML = `<span class="history-option-name"></span><span class="history-option-meta"></span>`;
           option.querySelector(".history-option-name").textContent = entry.label || entry.key;
-          option.querySelector(".history-option-meta").textContent = `${entry.job_count ?? 0} 个岗位 · ${entry.updated_at || "时间未知"}`;
+          option.querySelector(".history-option-meta").textContent = `${entry.job_count ?? 0} 个岗位 · ${entry.updated_at_display || "时间未知"}`;
           if (entry.active) option.classList.add("is-selected");
           option.addEventListener("click", () => { closeHistoryMenu(); window.location.href = keepLocalViewer(entry.href); });
           return option;
@@ -2417,7 +2418,7 @@
           const response = await fetch("/api/health", { cache: "no-store" });
           const payload = await readApiPayload(response);
           const capabilities = Array.isArray(payload.capabilities) ? payload.capabilities : [];
-          if (!response.ok || payload.api_version !== 2 || !capabilities.includes("analysis-start") || !capabilities.includes("profile-local")) {
+          if (!response.ok || payload.api_version !== 2 || !capabilities.includes("analysis-start") || !capabilities.includes("profile-local") || !capabilities.includes("beijing-time")) {
             throw new Error("当前本机后台仍是旧版本，请重新双击“查看分析结果”快捷方式。");
           }
           analysisServiceReady = true;

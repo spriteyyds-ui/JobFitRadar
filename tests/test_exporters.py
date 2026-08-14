@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -131,6 +132,36 @@ def test_history_reports_switch_between_companies(tmp_path: Path):
     assert "甲公司" in root_html and "乙公司" in root_html
     assert "甲公司" in first_html and "乙公司" in first_html
     assert root_html.count('"active":true') == 1
+
+
+def test_history_report_displays_all_timestamps_in_beijing_time(tmp_path: Path):
+    template = ROOT / "templates" / "report.html"
+    publish_history(
+        tmp_path,
+        [_ranked_job()],
+        {
+            "source": {
+                "kind": "generic",
+                "host": "time.example.test",
+                "company": "时间测试公司",
+            },
+            "server_count": 1,
+            "actual_count": 1,
+            "unique_count": 1,
+            "failed_pages": [],
+        },
+        template_path=template,
+        now=datetime(2026, 8, 14, 1, 2, 3, tzinfo=timezone.utc),
+    )
+
+    index = json.loads(
+        (tmp_path / "history" / "index.json").read_text(encoding="utf-8")
+    )
+    report = (tmp_path / "report.html").read_text(encoding="utf-8")
+
+    assert index[0]["updated_at"] == "2026-08-14T09:02:03+08:00"
+    assert '"updated_at_display":"2026-08-14 09:02:03 北京时间"' in report
+    assert '.custom-trigger[aria-expanded="true"] .dropdown-chevron' in report
 
 
 def test_delete_current_history_restores_previous_snapshot(tmp_path: Path):

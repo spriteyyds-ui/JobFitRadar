@@ -45,9 +45,14 @@ import argparse
 import subprocess
 import urllib.request
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 __version__ = "1.1.0"
+BEIJING_TIMEZONE = timezone(timedelta(hours=8), name="UTC+08:00")
+
+
+def _beijing_now():
+    return datetime.now(BEIJING_TIMEZONE)
 
 CTX = ssl.create_default_context()
 if os.environ.get("HIRING_RADAR_INSECURE") == "1":  # 默认验证 TLS 证书；仅拦截式代理(证书被替换)时设此环境变量关闭
@@ -146,7 +151,9 @@ def _fmt_date(d):
             ts = int(s)
             if ts > 1e12:  # 毫秒
                 ts /= 1000
-            return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+            return datetime.fromtimestamp(ts, tz=BEIJING_TIMEZONE).strftime(
+                "%Y-%m-%d"
+            )
         except Exception:
             return s[:16]
     m = re.search(r"\d{4}-\d{2}-\d{2}", s)
@@ -169,15 +176,17 @@ def _days_ago(d):
             ts = int(s)
             if ts > 1e12:  # 毫秒
                 ts /= 1000
-            dt = datetime.fromtimestamp(ts, tz=timezone.utc)
-            return (datetime.now(timezone.utc) - dt).days
+            dt = datetime.fromtimestamp(ts, tz=BEIJING_TIMEZONE)
+            return (_beijing_now() - dt).days
         except Exception:
             return None
     m = re.search(r"\d{4}-\d{2}-\d{2}", s)  # ISO
     if m:
         try:
-            dt = datetime.strptime(m.group(0), "%Y-%m-%d").replace(tzinfo=timezone.utc)
-            return (datetime.now(timezone.utc) - dt).days
+            dt = datetime.strptime(m.group(0), "%Y-%m-%d").replace(
+                tzinfo=BEIJING_TIMEZONE
+            )
+            return (_beijing_now() - dt).days
         except Exception:
             return None
     sl = s.lower()  # Workday 相对日期

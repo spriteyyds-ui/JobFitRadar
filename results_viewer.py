@@ -15,7 +15,6 @@ import threading
 import urllib.error
 import urllib.request
 import webbrowser
-from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tkinter import Tk, messagebox
@@ -24,6 +23,7 @@ from uuid import uuid4
 
 import main as job_finder
 from crawler.security import sanitize_text
+from time_utils import beijing_iso, beijing_stamp
 
 
 ROOT = Path(__file__).resolve().parent
@@ -144,7 +144,7 @@ class AnalysisTaskManager:
                 "status": "running",
                 "message": "正在识别招聘网站",
                 "logs": ["INFO 已接收任务，招聘网址仅保留在本机运行内存中。"],
-                "started_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+                "started_at": beijing_iso(),
                 "finished_at": None,
                 "report": None,
             }
@@ -189,9 +189,7 @@ class AnalysisTaskManager:
                 {
                     "status": status,
                     "message": message,
-                    "finished_at": datetime.now()
-                    .astimezone()
-                    .isoformat(timespec="seconds"),
+                    "finished_at": beijing_iso(),
                     "report": report,
                 }
             )
@@ -369,7 +367,7 @@ def _save_local_profile(payload: object) -> tuple[dict | None, str | None, str |
         if job_finder.DEFAULT_PROFILE.is_file():
             backup_dir = ROOT / "backups" / "profile"
             backup_dir.mkdir(parents=True, exist_ok=True)
-            stamp = datetime.now().astimezone().strftime("%Y%m%d-%H%M%S")
+            stamp = beijing_stamp(timespec="%Y%m%d-%H%M%S")
             shutil.copy2(job_finder.DEFAULT_PROFILE, backup_dir / f"profile-before-save-{stamp}.json")
         job_finder.write_json(job_finder.DEFAULT_PROFILE, profile)
         message = "个人画像已保存，正在重新生成当前报告"
@@ -439,7 +437,12 @@ class ReportRequestHandler(SimpleHTTPRequestHandler):
                     "product": "job-finder-results",
                     "ok": True,
                     "api_version": 2,
-                    "capabilities": ["analysis-start", "history-delete", "profile-local"],
+                    "capabilities": [
+                        "analysis-start",
+                        "history-delete",
+                        "profile-local",
+                        "beijing-time",
+                    ],
                 },
             )
             return
@@ -573,6 +576,7 @@ def _health_ok(port: int = VIEWER_PORT) -> bool:
             payload.get("product") == "job-finder-results"
             and "analysis-start" in payload.get("capabilities", [])
             and "profile-local" in payload.get("capabilities", [])
+            and "beijing-time" in payload.get("capabilities", [])
         )
     except (OSError, ValueError, urllib.error.URLError):
         return False

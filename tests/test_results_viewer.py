@@ -387,7 +387,7 @@ def test_viewer_server_refuses_to_share_an_occupied_port():
         first.server_close()
 
 
-def test_health_check_rejects_viewer_without_profile_capability():
+def test_health_check_rejects_viewer_without_beijing_time_capability():
     class OldViewerHandler(results_viewer.ReportRequestHandler):
         def do_GET(self):
             if self.path == "/api/health":
@@ -397,7 +397,11 @@ def test_health_check_rejects_viewer_without_profile_capability():
                         "product": "job-finder-results",
                         "ok": True,
                         "api_version": 2,
-                        "capabilities": ["analysis-start", "history-delete"],
+                        "capabilities": [
+                            "analysis-start",
+                            "history-delete",
+                            "profile-local",
+                        ],
                     },
                 )
                 return
@@ -408,6 +412,21 @@ def test_health_check_rejects_viewer_without_profile_capability():
     thread.start()
     try:
         assert results_viewer._health_ok(server.server_address[1]) is False
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def test_health_check_accepts_current_viewer_capabilities():
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", 0),
+        results_viewer.ReportRequestHandler,
+    )
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        assert results_viewer._health_ok(server.server_address[1]) is True
     finally:
         server.shutdown()
         server.server_close()
