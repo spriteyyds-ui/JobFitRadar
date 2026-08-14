@@ -14,6 +14,18 @@
 - 输出 JSON、CSV、Excel 和完全离线的交互式 HTML 报告；
 - 对日志、URL 和查询参数中的常见敏感字段进行脱敏。
 
+## 界面预览
+
+以下截图使用虚构公司和脱敏岗位数据生成，不包含个人画像或真实采集结果。
+
+### 优先岗位总览
+
+![JobFitRadar 优先岗位总览](docs/images/report-overview.png)
+
+### 岗位详情与评分证据
+
+![JobFitRadar 岗位详情与评分证据](docs/images/job-details.png)
+
 ## 工作流程
 
 ```text
@@ -33,22 +45,24 @@ JSON / CSV / Excel / 离线 HTML
 要求 Python 3.11 或更高版本。Windows PowerShell 示例：
 
 ```powershell
-git clone <你的仓库地址>
-cd <仓库目录>
+git clone https://github.com/spriteyyds-ui/JobFitRadar.git
+cd JobFitRadar
 
-py -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m playwright install chromium
 
 Copy-Item config\user_profile.example.json config\user_profile.json
 ```
 
+如果系统只提供 `python3` 或 Windows Python Launcher，可以将第一条命令分别替换为 `python3 -m venv .venv` 或 `py -m venv .venv`。
+
 复制画像模板后，先编辑 `config/user_profile.json` 中的毕业年份、目标方向、技能和城市偏好。这个文件已被 `.gitignore` 排除，不会被意外提交。
 
 运行一次完整分析：
 
 ```powershell
-.\.venv\Scripts\python.exe -X utf8 main.py --url "https://example.com/campus/jobs"
+.\.venv\Scripts\python.exe -X utf8 main.py --url "完整招聘 URL"
 ```
 
 完成后打开 `output/report.html`，或启动本地结果查看器：
@@ -170,6 +184,12 @@ tests/       离线单元与集成测试
 - 报告中的评分是辅助判断，不代表招聘方结论。
 
 安全问题请参阅 [SECURITY.md](SECURITY.md)。
+
+## 授权与版本说明
+
+GitHub 仓库中的开源版本不需要激活码、许可证服务器、设备绑定或账户登录。安装依赖、创建本地画像后即可运行。仓库采用 MIT License；许可证说明的是代码使用权，不是付费授权机制。
+
+其他目录或发行包中若存在带试用、激活或商业授权功能的客户端，它们不属于本仓库当前 `main` 分支，也不会随上述安装命令下载。
 
 ## 上游与许可
 
