@@ -280,12 +280,22 @@ class ReportRequestHandler(SimpleHTTPRequestHandler):
     def log_message(self, format: str, *args) -> None:
         return
 
+    def end_headers(self) -> None:
+        """Prevent the desktop viewer from reusing an outdated report page."""
+
+        self.send_header(
+            "Cache-Control",
+            "no-store, no-cache, must-revalidate, max-age=0",
+        )
+        self.send_header("Pragma", "no-cache")
+        self.send_header("Expires", "0")
+        super().end_headers()
+
     def _json(self, status: int, payload: dict) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 
@@ -308,7 +318,6 @@ class ReportRequestHandler(SimpleHTTPRequestHandler):
         if path == "/":
             self.send_response(302)
             self.send_header("Location", "/report.html")
-            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             return
         super().do_GET()
@@ -410,7 +419,14 @@ def _health_ok(port: int = VIEWER_PORT) -> bool:
 
 
 def _report_url(port: int = VIEWER_PORT) -> str:
-    return f"http://{VIEWER_HOST}:{port}/report.html"
+    try:
+        report_version = _output_report().stat().st_mtime_ns
+    except OSError:
+        report_version = time.time_ns()
+    return (
+        f"http://{VIEWER_HOST}:{port}/report.html"
+        f"?v={report_version}"
+    )
 
 
 def _create_local_server() -> ExclusiveThreadingHTTPServer:

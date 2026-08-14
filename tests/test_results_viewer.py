@@ -273,6 +273,44 @@ def test_viewer_rebuilds_saved_reports_when_template_is_newer(
     ).read_text(encoding="utf-8")
 
 
+def test_report_url_contains_current_report_version(tmp_path, monkeypatch):
+    report = tmp_path / "report.html"
+    report.write_text("current report", encoding="utf-8")
+    monkeypatch.setattr(results_viewer, "OUTPUT_DIR", tmp_path)
+
+    url = results_viewer._report_url(port=9876)
+
+    assert url == (
+        "http://127.0.0.1:9876/report.html"
+        f"?v={report.stat().st_mtime_ns}"
+    )
+
+
+def test_viewer_disables_browser_cache_for_report(tmp_path, monkeypatch):
+    (tmp_path / "report.html").write_text("current report", encoding="utf-8")
+    monkeypatch.setattr(results_viewer, "OUTPUT_DIR", tmp_path)
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", 0),
+        results_viewer.ReportRequestHandler,
+    )
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with urllib.request.urlopen(
+            f"http://127.0.0.1:{server.server_address[1]}/report.html",
+            timeout=5,
+        ) as response:
+            cache_control = response.headers.get("Cache-Control")
+            pragma = response.headers.get("Pragma")
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+    assert cache_control == "no-store, no-cache, must-revalidate, max-age=0"
+    assert pragma == "no-cache"
+
+
 def test_viewer_server_refuses_to_share_an_occupied_port():
     first = results_viewer.ExclusiveThreadingHTTPServer(
         ("127.0.0.1", 0),
