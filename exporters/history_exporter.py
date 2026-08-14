@@ -125,6 +125,7 @@ def _navigation(
         {
             "key": entry["key"],
             "label": entry["label"],
+            "job_count": len(entry["jobs"]),
             "updated_at": entry["updated_at"],
             "href": (
                 f"history/{entry['key']}/report.html"

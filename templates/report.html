@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="本地离线校招岗位个人匹配报告">
+  <link rel="icon" href="data:,">
   <title>__REPORT_TITLE__</title>
   <style>
     :root {
@@ -1140,11 +1141,6 @@
       font-weight: 700;
     }
     .history-picker .history-label { color: var(--text-muted); }
-    .history-picker select {
-      min-width: 210px;
-      min-height: 44px;
-      padding: 7px 32px 7px 10px;
-    }
     .history-status {
       flex-basis: 100%;
       color: var(--text-muted);
@@ -1366,6 +1362,40 @@
     .audit-stat-grid div { display: flex; min-width: 0; min-height: 108px; flex-direction: column; justify-content: space-between; padding: 15px 16px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-sm); }
     .audit-stat-grid dt { color: var(--text-muted); font-size: .78rem; }
     .audit-stat-grid dd { margin: 0; overflow: hidden; color: var(--text); font-size: 1.4rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .custom-select, .history-picker { position: relative; min-width: 0; }
+    .custom-trigger { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 11px; color: var(--text); text-align: left; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font: inherit; font-weight: 700; cursor: pointer; transition: border-color 180ms ease-out, background-color 180ms ease-out, box-shadow 180ms ease-out; }
+    .custom-trigger:hover { border-color: var(--primary); background: var(--surface-soft); }
+    .custom-trigger:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .custom-trigger[aria-expanded="true"] { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .history-trigger { min-width: 0; color: var(--primary); background: var(--surface); }
+    .history-trigger > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sort-trigger { color: var(--primary); background: var(--primary-soft); border-color: color-mix(in oklch, var(--primary) 28%, var(--border)); }
+    .dropdown-chevron { flex: 0 0 auto; color: currentColor; font-size: 1.1rem; line-height: 1; }
+    .custom-menu { position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; display: grid; width: min(420px, calc(100vw - 48px)); max-height: min(420px, calc(100dvh - 120px)); gap: 2px; overflow-y: auto; padding: 6px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: 0 8px 24px oklch(0.22 0.03 250 / .14); scrollbar-gutter: stable; }
+    .sort-menu { width: 100%; min-width: 190px; }
+    .custom-option { display: grid; width: 100%; gap: 3px; padding: 9px 10px; color: var(--text-soft); text-align: left; background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); font: inherit; cursor: pointer; }
+    .custom-option:hover, .custom-option:focus-visible { color: var(--primary); background: var(--primary-soft); border-color: color-mix(in oklch, var(--primary) 28%, var(--border)); outline: none; }
+    .custom-option.is-selected { color: var(--primary); background: color-mix(in oklch, var(--primary-soft) 82%, white); border-color: color-mix(in oklch, var(--primary) 34%, var(--border)); }
+    .history-option-name { overflow-wrap: anywhere; font-weight: 750; }
+    .history-option-meta { color: var(--text-muted); font-size: .76rem; font-weight: 600; }
+    .profile-panel { width: 100%; }
+    .local-only-badge { flex: 0 0 auto; padding: 5px 9px; color: var(--success); background: var(--success-soft); border-radius: 999px; font-size: .76rem; font-weight: 750; }
+    .profile-form { display: grid; gap: 18px; max-width: 980px; }
+    .profile-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .profile-form-grid .wide { grid-column: 1 / -1; }
+    .field textarea { width: 100%; min-height: 44px; padding: 10px 11px; resize: vertical; line-height: 1.65; }
+    .list-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .list-actions button { padding: 4px 8px; color: var(--primary); background: transparent; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: .74rem; cursor: pointer; }
+    .list-actions button:hover, .list-actions button:focus-visible { background: var(--primary-soft); border-color: var(--primary); outline: none; }
+    .profile-form-footer { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding-top: 4px; border-top: 1px solid var(--border); }
+    .form-status { color: var(--text-muted); font-size: .82rem; }
+    .form-status.is-error { color: var(--danger); }
+    .profile-impact { display: grid; gap: 4px; max-width: 74ch; margin-top: 20px; padding: 14px 16px; color: var(--text-soft); background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-sm); line-height: 1.75; }
+    .profile-impact strong { color: var(--text); }
+    .analysis-panel .section-copy, .audit-note p { max-width: 72ch; line-height: 1.8; text-wrap: pretty; }
+    .analysis-form, .analysis-status { width: min(100%, 1024px); max-width: none; }
+    .analysis-status { margin-top: 28px; }
+    .analysis-log { width: 100%; }
     @keyframes page-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes row-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes detail-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -1382,7 +1412,7 @@
       .topbar-inner { width: 100%; }
       .history-panel { width: 100%; max-width: none; }
       .history-picker { grid-template-columns: 1fr; gap: 4px; }
-      .history-picker select { max-width: none; }
+      .history-picker .custom-trigger { max-width: none; }
       .page-container { display: block; }
       .report-view, .report-view[data-view-panel="priority"]:not([hidden]), .report-view[data-view-panel="jobs"]:not([hidden]) { display: block; overflow: visible; }
       .job-table-wrap { overflow-y: visible; }
@@ -1395,7 +1425,7 @@
     @media (max-width: 620px) {
       .topbar-inner { align-items: flex-start; }
       .history-panel { align-items: stretch; }
-      .history-picker, .history-picker select, .history-panel .secondary-button { width: 100%; }
+      .history-picker, .history-picker .custom-trigger, .history-panel .secondary-button { width: 100%; }
       .history-status { text-align: left; }
       .content-panel { padding: 18px; }
       .job-toolbar, .job-detail-columns, .job-facts { grid-template-columns: 1fr; }
@@ -1404,6 +1434,10 @@
       .detail-score-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .audit-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .primary-button { width: 100%; }
+      .profile-form-grid { grid-template-columns: 1fr; }
+      .profile-form-grid .wide { grid-column: auto; }
+      .profile-form-footer { align-items: stretch; }
+      .profile-form-footer .form-status { flex-basis: 100%; }
     }
     @media (max-width: 460px) {
       .audit-stat-grid { grid-template-columns: 1fr; }
@@ -1425,6 +1459,10 @@
       <div class="sidebar-menu" id="sidebar-menu">
         <div class="sidebar-menu-inner">
           <nav class="sidebar-nav" aria-label="报告菜单">
+            <a class="nav-link" data-view="profile" href="#/profile">
+              <span class="nav-symbol" aria-hidden="true">人</span>
+              <span class="nav-copy"><strong>个人画像</strong><small>管理岗位匹配的目标与限制</small></span>
+            </a>
             <a class="nav-link" data-view="start" href="#/start">
               <span class="nav-symbol" aria-hidden="true">启</span>
               <span class="nav-copy"><strong>启动分析</strong><small>添加招聘网址并查看进度</small></span>
@@ -1459,10 +1497,12 @@
             <p class="view-description" id="view-description">先核对高分岗位，再查看短板和硬性风险。</p>
           </div>
           <div class="history-panel" id="history-panel" hidden>
-            <label class="history-picker" for="history-select">
+            <div class="history-picker" id="history-picker">
               <span class="history-label">分析记录</span>
-              <select id="history-select" aria-label="切换历史分析公司"></select>
-            </label>
+              <button class="custom-trigger history-trigger" id="history-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="history-menu"><span id="history-trigger-label">当前分析</span><span class="dropdown-chevron" aria-hidden="true">⌄</span></button>
+              <div class="custom-menu history-menu" id="history-menu" role="listbox" hidden></div>
+            </div>
+            <input id="history-select" class="visually-hidden" type="text" tabindex="-1" aria-hidden="true">
             <span class="version-badge">开源版</span>
             <button class="secondary-button compact" id="delete-history" type="button">删除记录</button>
             <span class="history-status" id="history-status" role="status" aria-live="polite"></span>
@@ -1472,6 +1512,29 @@
       </header>
 
       <main class="page-container">
+        <section class="report-view" data-view-panel="profile" aria-labelledby="profile-title" hidden>
+          <section class="content-panel profile-panel">
+            <div class="section-heading"><div><h2 id="profile-title">个人画像</h2><p>画像只保存在本机，用于重新计算岗位分数、推荐理由与风险提示。保存后会立即刷新当前报告。</p></div><span class="local-only-badge">本地保存</span></div>
+            <form id="profile-form" class="profile-form" novalidate>
+              <div class="profile-form-grid">
+                <label class="field"><span>毕业年份</span><input id="profile-graduation-year" inputmode="numeric" placeholder="例如 2027"></label>
+                <label class="field"><span>最高学历</span><input id="profile-degree" placeholder="例如 硕士"></label>
+                <label class="field wide"><span>专业</span><input id="profile-major" placeholder="例如 控制工程、自动化"></label>
+                <label class="field wide"><span>求职方向</span><textarea id="profile-directions" rows="2" placeholder="每行一个方向，例如：智能驾驶系统集成"></textarea><small>方向匹配影响推荐排名与推荐等级。</small><span class="list-actions"><button type="button" data-list-add="profile-directions">添加一行</button><button type="button" data-list-remove="profile-directions">删除最后一行</button></span></label>
+                <label class="field wide"><span>目标岗位</span><textarea id="profile-target-roles" rows="2" placeholder="每行一个目标岗位，例如：系统集成与验证工程师"></textarea><small>目标岗位会参与岗位名称、职能和推荐理由匹配。</small><span class="list-actions"><button type="button" data-list-add="profile-target-roles">添加一行</button><button type="button" data-list-remove="profile-target-roles">删除最后一行</button></span></label>
+                <label class="field wide"><span>技能关键词</span><textarea id="profile-skills" rows="3" placeholder="每行一个技能，可按熟练程度填写"></textarea><small>技能命中岗位要求会提升技术能力分，并显示匹配依据。</small><span class="list-actions"><button type="button" data-list-add="profile-skills">添加一行</button><button type="button" data-list-remove="profile-skills">删除最后一行</button></span></label>
+                <label class="field wide"><span>项目经历</span><textarea id="profile-projects" rows="3" placeholder="每行一段项目经历，建议包含技术栈和结果"></textarea><span class="list-actions"><button type="button" data-list-add="profile-projects">添加一行</button><button type="button" data-list-remove="profile-projects">删除最后一行</button></span></label>
+                <label class="field wide"><span>实习或工作经历</span><textarea id="profile-experience" rows="3" placeholder="每行一段经历，建议包含职责、协作范围和结果"></textarea><small>经历关键词会影响实际经历分与推荐理由。</small><span class="list-actions"><button type="button" data-list-add="profile-experience">添加一行</button><button type="button" data-list-remove="profile-experience">删除最后一行</button></span></label>
+                <label class="field"><span>目标城市</span><textarea id="profile-cities" rows="2" placeholder="每行一个城市；不限制可留空"></textarea><span class="list-actions"><button type="button" data-list-add="profile-cities">添加一行</button><button type="button" data-list-remove="profile-cities">删除最后一行</button></span></label>
+                <label class="field"><span>不接受的岗位或方向</span><textarea id="profile-avoid" rows="2" placeholder="每行一个限制条件"></textarea><small>命中限制时会显示风险并降低推荐优先级。</small><span class="list-actions"><button type="button" data-list-add="profile-avoid">添加一行</button><button type="button" data-list-remove="profile-avoid">删除最后一行</button></span></label>
+                <label class="field wide"><span>自定义加分项</span><textarea id="profile-bonus" rows="2" placeholder="每行一个加分项，例如：接受跨城市工作"></textarea><span class="list-actions"><button type="button" data-list-add="profile-bonus">添加一行</button><button type="button" data-list-remove="profile-bonus">删除最后一行</button></span></label>
+                <label class="field wide"><span>自定义风险项</span><textarea id="profile-risk" rows="2" placeholder="每行一个风险项，例如：长期出差"></textarea><span class="list-actions"><button type="button" data-list-add="profile-risk">添加一行</button><button type="button" data-list-remove="profile-risk">删除最后一行</button></span></label>
+              </div>
+              <div class="profile-form-footer"><span id="profile-save-status" class="form-status" role="status" aria-live="polite">读取本机画像中…</span><button class="primary-button" id="profile-save" type="submit">保存并重新评分</button></div>
+            </form>
+            <div class="profile-impact"><strong>评分如何使用画像</strong><span>方向与目标岗位影响方向匹配，技能和经历影响能力证据，学历影响门槛判断，城市与不接受项用于风险提示，加分与风险项用于推荐理由。</span></div>
+          </section>
+        </section>
         <section class="report-view" data-view-panel="start" aria-labelledby="analysis-title" hidden>
           <section class="content-panel analysis-panel">
             <h2 id="analysis-title">采集并匹配真实岗位</h2>
@@ -1497,7 +1560,7 @@
             <div class="section-heading"><div><h2 id="priority-title">优先岗位</h2><p>优先显示达到推荐阈值且没有硬性风险的岗位；暂无达标项时显示排名前三供人工核对。</p></div><button class="secondary-button compact" id="reset-priority" type="button">重置筛选</button></div>
             <div class="job-toolbar" role="search" aria-label="筛选优先岗位">
               <label class="field"><span>筛选岗位</span><input id="priority-search" type="search" placeholder="搜索岗位名称、城市或职能"></label>
-              <label class="field"><span>排序</span><select id="priority-sort"><option value="rank">推荐排名</option><option value="score">匹配分数</option><option value="title">岗位名称</option></select></label>
+              <div class="field"><span>排序</span><div class="custom-select sort-picker" id="priority-sort-picker" data-select="priority-sort"><button class="custom-trigger sort-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="priority-sort-menu"><span data-select-label>推荐排名</span><span class="dropdown-chevron" aria-hidden="true">⌄</span></button><div class="custom-menu sort-menu" id="priority-sort-menu" role="listbox" hidden></div></div></div>
             </div>
             <div class="result-toolbar"><span id="priority-result-count" aria-live="polite"></span><span>选择岗位行查看完整匹配证据</span></div>
             <div class="job-table-wrap" id="priority-jobs"></div>
@@ -1509,7 +1572,7 @@
             <div class="section-heading"><div><h2 id="ranking-title">全部岗位</h2><p>一级列表保留比较岗位所需的摘要，完整证据和岗位内容在详情页查看。</p></div><button class="secondary-button compact" id="reset-jobs" type="button">重置筛选</button></div>
             <div class="job-toolbar" role="search" aria-label="筛选全部岗位">
               <label class="field"><span>筛选岗位</span><input id="jobs-search" type="search" placeholder="搜索岗位名称、城市或职能"></label>
-              <label class="field"><span>排序</span><select id="jobs-sort"><option value="rank">推荐排名</option><option value="score">匹配分数</option><option value="title">岗位名称</option></select></label>
+              <div class="field"><span>排序</span><div class="custom-select sort-picker" id="jobs-sort-picker" data-select="jobs-sort"><button class="custom-trigger sort-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="jobs-sort-menu"><span data-select-label>推荐排名</span><span class="dropdown-chevron" aria-hidden="true">⌄</span></button><div class="custom-menu sort-menu" id="jobs-sort-menu" role="listbox" hidden></div></div></div>
             </div>
             <div class="result-toolbar"><span id="jobs-result-count" aria-live="polite"></span><span>选择岗位行查看完整匹配证据</span></div>
             <div class="job-table-wrap" id="all-jobs"></div>
@@ -1558,6 +1621,7 @@
         ["硬性门槛", "hard_requirement_score", 5]
       ];
       const viewCopy = {
+        profile: ["个人画像", "管理岗位匹配的目标、证据与限制，保存后立即重新评分。"],
         start: ["启动分析", "添加招聘网址，查看采集状态和脱敏运行日志。"],
         priority: ["优先岗位", "先核对高分岗位，再查看短板和硬性风险。"],
         jobs: ["全部岗位", "使用城市、职能、推荐等级和岗位名称共同筛选。"],
@@ -1587,21 +1651,60 @@
       completionState.classList.toggle("pending", emptyHistory);
 
       const localViewer = location.protocol === "http:" &&
+        new URLSearchParams(location.search).get("local") === "1" &&
         (location.hostname === "127.0.0.1" ||
           location.hostname === "localhost" ||
           location.hostname === "[::1]");
+      const keepLocalViewer = (href) => {
+        if (!localViewer) return href;
+        return `${href}${String(href).includes("?") ? "&" : "?"}local=1`;
+      };
+
+      const historyTrigger = $("history-trigger");
+      const historyMenu = $("history-menu");
+      const closeHistoryMenu = () => { historyMenu.hidden = true; historyTrigger.setAttribute("aria-expanded", "false"); };
+      const renderHistoryMenu = () => {
+        historyMenu.replaceChildren(...history.map((entry) => {
+          const option = document.createElement("button");
+          option.type = "button";
+          option.className = "custom-option history-option";
+          option.dataset.value = entry.href;
+          option.dataset.key = entry.key;
+          option.setAttribute("role", "option");
+          option.setAttribute("aria-selected", String(Boolean(entry.active)));
+          option.tabIndex = entry.active ? 0 : -1;
+          option.innerHTML = `<span class="history-option-name"></span><span class="history-option-meta"></span>`;
+          option.querySelector(".history-option-name").textContent = entry.label || entry.key;
+          option.querySelector(".history-option-meta").textContent = `${entry.job_count ?? 0} 个岗位 · ${entry.updated_at || "时间未知"}`;
+          if (entry.active) option.classList.add("is-selected");
+          option.addEventListener("click", () => { closeHistoryMenu(); window.location.href = keepLocalViewer(entry.href); });
+          return option;
+        }));
+        const active = history.find((entry) => entry.active) || history[0];
+        if (active) {
+          $("history-trigger-label").textContent = `${active.label || active.key} · ${active.job_count ?? 0} 条`;
+          $("history-select").value = active.href;
+        }
+      };
+      historyTrigger.addEventListener("click", () => {
+        const open = historyMenu.hidden;
+        document.querySelectorAll(".custom-menu").forEach((menu) => { menu.hidden = true; });
+        document.querySelectorAll(".custom-trigger").forEach((trigger) => trigger.setAttribute("aria-expanded", "false"));
+        historyMenu.hidden = !open;
+        historyTrigger.setAttribute("aria-expanded", String(open));
+        if (open) historyMenu.querySelector(".is-selected")?.focus();
+      });
+      historyMenu.addEventListener("keydown", (event) => {
+        const options = [...historyMenu.querySelectorAll(".history-option")];
+        const current = options.indexOf(document.activeElement);
+        if (event.key === "Escape") { closeHistoryMenu(); historyTrigger.focus(); }
+        else if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); const step = event.key === "ArrowDown" ? 1 : -1; options[Math.max(0, Math.min(options.length - 1, current + step))]?.focus(); }
+        else if (event.key === "Enter") { event.preventDefault(); document.activeElement?.click(); }
+      });
+      document.addEventListener("pointerdown", (event) => { if (!event.target.closest(".history-picker, .sort-picker")) { closeHistoryMenu(); closeSortMenus(); } });
 
       if (history.length) {
-        const selector = $("history-select");
-        history.forEach((entry) => {
-          const option = new Option(entry.label, entry.href);
-          option.selected = Boolean(entry.active);
-          option.dataset.key = entry.key;
-          selector.add(option);
-        });
-        selector.addEventListener("change", () => {
-          window.location.href = selector.value;
-        });
+        renderHistoryMenu();
         $("history-count").textContent = `已保存 ${history.length} 份分析`;
         $("history-panel").hidden = false;
 
@@ -1631,7 +1734,7 @@
               throw new Error(payload.message || "删除失败");
             }
             $("history-status").textContent = payload.message;
-            window.location.assign(`${payload.redirect}?updated=${Date.now()}`);
+            window.location.assign(`${payload.redirect}?updated=${Date.now()}&local=1`);
           } catch (error) {
             deleteButton.disabled = false;
             deleteButton.textContent = originalText;
@@ -1640,6 +1743,72 @@
           }
         });
       }
+
+      const profileApi = async (path, options = {}) => {
+        const response = await fetch(path, { headers: { "Content-Type": "application/json", ...(options.headers || {}) }, ...options });
+        const payload = await response.json();
+        if (!response.ok || !payload.ok) throw new Error(payload.message || "本地画像操作失败");
+        return payload;
+      };
+      const splitProfileLines = (value) => String(value || "").split(/[\n,，、]+/).map((item) => item.trim()).filter(Boolean);
+      const profileLines = (value) => Array.isArray(value) ? value.join("\n") : "";
+      const loadProfileForm = (profile) => {
+        const education = profile.education || {}, career = profile.career_goal || {}, skills = profile.technical_skills || {};
+        $("profile-graduation-year").value = education.graduation_year || "";
+        $("profile-degree").value = education.highest_degree || "";
+        $("profile-major").value = education.graduate_major || education.undergraduate_major || "";
+        $("profile-directions").value = profileLines(career.primary_directions);
+        $("profile-target-roles").value = [career.primary_target_role, ...(career.secondary_directions || [])].filter(Boolean).join("\n");
+        $("profile-skills").value = [...(skills.strong || []), ...(skills.proficient_or_project_based || []), ...(skills.basic_or_learning || [])].join("\n");
+        $("profile-projects").value = profileLines((profile.projects || []).map((item) => typeof item === "string" ? item : item.name || item.description || ""));
+        $("profile-experience").value = profileLines((profile.current_experience || []).map((item) => typeof item === "string" ? item : [item.company, item.role, ...(item.work_directions || [])].filter(Boolean).join("：")));
+        $("profile-cities").value = profileLines(career.preferred_locations);
+        $("profile-avoid").value = profileLines(profile.avoid_roles);
+        $("profile-bonus").value = profileLines(profile.custom_bonus);
+        $("profile-risk").value = profileLines(profile.custom_risks);
+      };
+      const formProfile = () => {
+        const existing = window.__profile || {};
+        const directions = splitProfileLines($("profile-directions").value);
+        const targetRoles = splitProfileLines($("profile-target-roles").value);
+        const skills = splitProfileLines($("profile-skills").value);
+        return {
+          ...existing,
+          candidate_summary: existing.candidate_summary || "",
+          education: { ...(existing.education || {}), graduation_year: $("profile-graduation-year").value.trim(), highest_degree: $("profile-degree").value.trim(), graduate_major: $("profile-major").value.trim() },
+          career_goal: { ...(existing.career_goal || {}), primary_target_role: targetRoles[0] || "", primary_directions: directions, secondary_directions: targetRoles.slice(1), preferred_locations: splitProfileLines($("profile-cities").value) },
+          technical_skills: { ...(existing.technical_skills || {}), strong: skills },
+          projects: splitProfileLines($("profile-projects").value),
+          current_experience: splitProfileLines($("profile-experience").value),
+          avoid_roles: splitProfileLines($("profile-avoid").value),
+          custom_bonus: splitProfileLines($("profile-bonus").value),
+          custom_risks: splitProfileLines($("profile-risk").value)
+        };
+      };
+      const loadProfile = async () => {
+        const status = $("profile-save-status");
+        if (!localViewer) { status.textContent = "请从新版查看分析结果快捷方式打开后编辑本地画像"; return; }
+        try { const payload = await profileApi("/api/profile"); window.__profile = payload.profile || {}; loadProfileForm(window.__profile); status.textContent = payload.summary?.has_profile ? "已载入本机画像" : "尚未建立画像，可从空白表单开始"; }
+        catch (error) { status.textContent = error.message; status.classList.add("is-error"); }
+      };
+      $("profile-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const status = $("profile-save-status"), button = $("profile-save");
+        button.disabled = true; status.classList.remove("is-error"); status.textContent = "正在保存并重新评分…";
+        try { const payload = await profileApi("/api/profile", { method: "POST", headers: { "X-Job-Finder": "profile-save" }, body: JSON.stringify({ profile: formProfile() }) }); window.__profile = payload.profile || {}; status.textContent = payload.message || "画像已保存"; window.setTimeout(() => window.location.assign(`/report.html?updated=${Date.now()}&local=1#/priority`), 700); }
+        catch (error) { status.textContent = error.message || "保存失败"; status.classList.add("is-error"); }
+        finally { button.disabled = false; }
+      });
+      document.querySelectorAll("[data-list-add], [data-list-remove]").forEach((button) => button.addEventListener("click", () => {
+        const field = $(button.dataset.listAdd || button.dataset.listRemove);
+        if (!field) return;
+        const lines = field.value.split(/\n/);
+        if (button.dataset.listAdd) lines.push("");
+        else if (lines.length) lines.pop();
+        field.value = lines.join("\n");
+        field.focus();
+      }));
+      loadProfile();
 
       const analysisForm = $("analysis-form");
       const analysisUrl = $("analysis-url");
@@ -1935,10 +2104,28 @@
         location.hash = `#/detail?job=${encodeURIComponent(jobId)}&from=${detailOrigin}`;
       }
 
+      const sortOptions = [["rank", "推荐排名"], ["score", "匹配分数"], ["title", "岗位名称"]];
+      const closeSortMenus = () => { document.querySelectorAll(".sort-menu").forEach((menu) => { menu.hidden = true; }); document.querySelectorAll(".sort-trigger").forEach((trigger) => trigger.setAttribute("aria-expanded", "false")); };
+      const renderSortPicker = (kind) => {
+        const picker = document.querySelector(`[data-select="${kind === "priority" ? "priority-sort" : "jobs-sort"}"]`);
+        if (!picker) return;
+        const menu = picker.querySelector(".sort-menu"), active = listState[kind].sort;
+        menu.replaceChildren(...sortOptions.map(([value, label]) => {
+          const option = document.createElement("button"); option.type = "button"; option.className = `custom-option sort-option${value === active ? " is-selected" : ""}`; option.dataset.value = value; option.setAttribute("role", "option"); option.setAttribute("aria-selected", String(value === active)); option.tabIndex = value === active ? 0 : -1; option.textContent = label; option.addEventListener("click", () => { listState[kind].sort = value; renderSortPicker(kind); closeSortMenus(); renderJobTable(kind); }); return option;
+        }));
+        picker.querySelector("[data-select-label]").textContent = sortOptions.find(([value]) => value === active)?.[1] || "推荐排名";
+      };
+      const bindSortPicker = (kind) => {
+        const picker = document.querySelector(`[data-select="${kind === "priority" ? "priority-sort" : "jobs-sort"}"]`), trigger = picker.querySelector(".sort-trigger"), menu = picker.querySelector(".sort-menu");
+        trigger.addEventListener("click", () => { const open = menu.hidden; closeSortMenus(); closeHistoryMenu(); menu.hidden = !open; trigger.setAttribute("aria-expanded", String(open)); if (open) menu.querySelector(".is-selected")?.focus(); });
+        menu.addEventListener("keydown", (event) => { const options = [...menu.querySelectorAll(".sort-option")], current = options.indexOf(document.activeElement); if (event.key === "Escape") { closeSortMenus(); trigger.focus(); } else if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); const step = event.key === "ArrowDown" ? 1 : -1; options[Math.max(0, Math.min(options.length - 1, current + step))]?.focus(); } else if (event.key === "Enter") { event.preventDefault(); document.activeElement?.click(); } });
+        renderSortPicker(kind);
+      };
+
       [["priority", "priority-search", "priority-sort", "reset-priority"], ["jobs", "jobs-search", "jobs-sort", "reset-jobs"]].forEach(([kind, searchId, sortId, resetId]) => {
         $(searchId).addEventListener("input", () => { listState[kind].query = $(searchId).value; renderJobTable(kind); });
-        $(sortId).addEventListener("change", () => { listState[kind].sort = $(sortId).value; renderJobTable(kind); });
-        $(resetId).addEventListener("click", () => { $(searchId).value = ""; $(sortId).value = "rank"; listState[kind].query = ""; listState[kind].sort = "rank"; renderJobTable(kind); $(searchId).focus(); });
+        bindSortPicker(kind);
+        $(resetId).addEventListener("click", () => { $(searchId).value = ""; listState[kind].query = ""; listState[kind].sort = "rank"; renderSortPicker(kind); renderJobTable(kind); $(searchId).focus(); });
       });
       renderJobTable("priority");
       renderJobTable("jobs");

@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import socket
 import sys
 import threading
@@ -32,6 +33,7 @@ VIEWER_HOST = "127.0.0.1"
 VIEWER_PORT = 8765
 MAX_REQUEST_BYTES = 8192
 MAX_ANALYSIS_URL_LENGTH = 4096
+MAX_PROFILE_BYTES = 256 * 1024
 
 
 class ExclusiveThreadingHTTPServer(ThreadingHTTPServer):
@@ -259,6 +261,129 @@ def ensure_report() -> Path:
     return ensure_history_report(OUTPUT_DIR, template_path=REPORT_TEMPLATE)
 
 
+def _load_local_profile() -> dict:
+    """Load the legacy-compatible local profile without sending it anywhere."""
+    if not job_finder.DEFAULT_PROFILE.is_file():
+        return {}
+    try:
+        payload = json.loads(job_finder.DEFAULT_PROFILE.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def _profile_summary(profile: dict) -> dict:
+    education = profile.get("education") if isinstance(profile.get("education"), dict) else {}
+    career = profile.get("career_goal") if isinstance(profile.get("career_goal"), dict) else {}
+    skills = profile.get("technical_skills") if isinstance(profile.get("technical_skills"), dict) else {}
+    experiences = profile.get("current_experience")
+    if not isinstance(experiences, list):
+        experiences = profile.get("experiences") if isinstance(profile.get("experiences"), list) else []
+    return {
+        "has_profile": bool(profile),
+        "graduation_year": education.get("graduation_year", ""),
+        "degree": education.get("highest_degree", ""),
+        "major": education.get("graduate_major", "") or education.get("undergraduate_major", ""),
+        "target_roles": career.get("primary_target_role", ""),
+        "directions": career.get("primary_directions", []),
+        "cities": career.get("preferred_locations", []),
+        "skill_count": sum(len(value) for value in skills.values() if isinstance(value, list)),
+        "experience_count": len(experiences),
+    }
+
+
+def _profile_text_list(value: object, *, limit: int = 80) -> list[str]:
+    if isinstance(value, str):
+        value = re.split(r"[,，、\n]+", value)
+    if not isinstance(value, list):
+        return []
+    result: list[str] = []
+    seen: set[str] = set()
+    for item in value:
+        text = str(item or "").strip()
+        if not text or len(text) > limit or text.casefold() in seen:
+            continue
+        seen.add(text.casefold())
+        result.append(text)
+    return result
+
+
+def _normalize_profile_update(payload: object, current: dict) -> tuple[dict | None, str | None]:
+    if not isinstance(payload, dict):
+        return None, "画像内容格式无效"
+    profile = dict(current)
+    for key, value in payload.items():
+        if key not in {"education", "career_goal", "technical_skills", "projects", "current_experience", "avoid_roles", "custom_bonus", "custom_risks", "candidate_summary"}:
+            continue
+        profile[key] = value
+    education = profile.get("education") if isinstance(profile.get("education"), dict) else {}
+    career = profile.get("career_goal") if isinstance(profile.get("career_goal"), dict) else {}
+    skills = profile.get("technical_skills") if isinstance(profile.get("technical_skills"), dict) else {}
+    education["highest_degree"] = str(education.get("highest_degree") or "").strip()[:40]
+    education["graduate_major"] = str(education.get("graduate_major") or "").strip()[:120]
+    try:
+        education["graduation_year"] = int(education.get("graduation_year")) if education.get("graduation_year") not in ("", None) else ""
+    except (TypeError, ValueError):
+        return None, "毕业年份必须是数字"
+    if education["graduation_year"] and not 1900 <= education["graduation_year"] <= 2200:
+        return None, "毕业年份范围无效"
+    career["primary_target_role"] = str(career.get("primary_target_role") or "").strip()[:160]
+    for key in ("primary_directions", "secondary_directions", "preferred_locations"):
+        career[key] = _profile_text_list(career.get(key))
+    for key in ("strong", "proficient_or_project_based", "basic_or_learning", "engineering_capabilities"):
+        skills[key] = _profile_text_list(skills.get(key))
+    experiences = profile.get("current_experience")
+    if isinstance(experiences, list):
+        normalized_experiences = []
+        for item in experiences:
+            if isinstance(item, dict):
+                normalized_experiences.append(item)
+            elif str(item or "").strip():
+                normalized_experiences.append({"company": "", "role": "个人画像经历", "work_directions": [str(item).strip()]})
+        profile["current_experience"] = normalized_experiences
+    profile["education"] = education
+    profile["career_goal"] = career
+    profile["technical_skills"] = skills
+    profile["projects"] = _profile_text_list(profile.get("projects"), limit=240)
+    profile["avoid_roles"] = _profile_text_list(profile.get("avoid_roles"))
+    profile["custom_bonus"] = _profile_text_list(profile.get("custom_bonus"), limit=160)
+    profile["custom_risks"] = _profile_text_list(profile.get("custom_risks"), limit=160)
+    profile["candidate_summary"] = str(profile.get("candidate_summary") or "").strip()[:2000]
+    if not career["primary_target_role"] and not career["primary_directions"]:
+        return None, "至少填写一个目标岗位或求职方向"
+    return profile, None
+
+
+def _save_local_profile(payload: object) -> tuple[dict | None, str | None, str | None]:
+    current = _load_local_profile()
+    profile, error = _normalize_profile_update(payload, current)
+    if error:
+        return None, error, None
+    try:
+        if job_finder.DEFAULT_PROFILE.is_file():
+            backup_dir = ROOT / "backups" / "profile"
+            backup_dir.mkdir(parents=True, exist_ok=True)
+            stamp = datetime.now().astimezone().strftime("%Y%m%d-%H%M%S")
+            shutil.copy2(job_finder.DEFAULT_PROFILE, backup_dir / f"profile-before-save-{stamp}.json")
+        job_finder.write_json(job_finder.DEFAULT_PROFILE, profile)
+        message = "个人画像已保存，正在重新生成当前报告"
+        report_message = ""
+        input_path = OUTPUT_DIR / "jobs_raw.json"
+        if input_path.is_file():
+            args = _build_job_arguments("")
+            args.url = None
+            args.input = input_path
+            args.analyze_only = True
+            try:
+                job_finder.run(args)
+                report_message = "，岗位评分与推荐理由已更新"
+            except Exception as exc:
+                report_message = f"，但报告重算未完成：{sanitize_text(str(exc))}"
+        return profile, None, message + report_message
+    except (OSError, TypeError, ValueError) as exc:
+        return None, f"画像保存失败：{sanitize_text(str(exc))}", None
+
+
 def find_report() -> Path | None:
     """优先返回正式 output，缺失时返回本地 QA 中最新的报告。"""
 
@@ -308,12 +433,16 @@ class ReportRequestHandler(SimpleHTTPRequestHandler):
                     "product": "job-finder-results",
                     "ok": True,
                     "api_version": 2,
-                    "capabilities": ["analysis-start", "history-delete"],
+                    "capabilities": ["analysis-start", "history-delete", "profile-local"],
                 },
             )
             return
         if path == "/api/analysis/status":
             self._json(200, {"ok": True, **ANALYSIS_TASK.snapshot()})
+            return
+        if path == "/api/profile":
+            profile = _load_local_profile()
+            self._json(200, {"ok": True, "profile": profile, "summary": _profile_summary(profile)})
             return
         if path == "/":
             self.send_response(302)
@@ -323,7 +452,31 @@ class ReportRequestHandler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self) -> None:
-        if urlsplit(self.path).path != "/api/analysis":
+        path = urlsplit(self.path).path
+        if path == "/api/profile":
+            if self.headers.get("X-Job-Finder") != "profile-save":
+                self._json(403, {"ok": False, "message": "画像保存请求校验失败"})
+                return
+            try:
+                length = int(self.headers.get("Content-Length") or "0")
+            except ValueError:
+                self._json(400, {"ok": False, "message": "请求长度无效"})
+                return
+            if length <= 0 or length > MAX_PROFILE_BYTES:
+                self._json(413, {"ok": False, "message": "画像内容过大或为空"})
+                return
+            try:
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                self._json(400, {"ok": False, "message": "画像内容不是有效 JSON"})
+                return
+            profile, error, message = _save_local_profile(body.get("profile") if isinstance(body, dict) else None)
+            if error:
+                self._json(400, {"ok": False, "message": error})
+                return
+            self._json(200, {"ok": True, "message": message, "profile": profile, "summary": _profile_summary(profile or {})})
+            return
+        if path != "/api/analysis":
             self._json(404, {"ok": False, "message": "接口不存在"})
             return
         if self.headers.get("X-Job-Finder") != "analysis-start":
@@ -425,7 +578,7 @@ def _report_url(port: int = VIEWER_PORT) -> str:
         report_version = time.time_ns()
     return (
         f"http://{VIEWER_HOST}:{port}/report.html"
-        f"?v={report_version}"
+        f"?v={report_version}&local=1"
     )
 
 

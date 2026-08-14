@@ -117,6 +117,47 @@ def test_local_viewer_deletes_history_with_same_origin_header(tmp_path, monkeypa
     ).read_text(encoding="utf-8")
 
 
+def test_local_viewer_reads_and_saves_profile_then_recalculates(tmp_path, monkeypatch):
+    profile_path = tmp_path / "user_profile.json"
+    profile_path.write_text(
+        json.dumps({"career_goal": {"primary_directions": ["控制"], "primary_target_role": "测试工程师"}, "education": {}, "technical_skills": {}}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(results_viewer.job_finder, "DEFAULT_PROFILE", profile_path)
+    monkeypatch.setattr(results_viewer, "OUTPUT_DIR", tmp_path)
+    (tmp_path / "jobs_raw.json").write_text("[]", encoding="utf-8")
+    recalculated = []
+
+    def fake_run(args):
+        recalculated.append(args.input)
+        return 0
+
+    monkeypatch.setattr(results_viewer.job_finder, "run", fake_run)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), results_viewer.ReportRequestHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        with urllib.request.urlopen(f"{base}/api/profile", timeout=5) as response:
+            initial = json.load(response)
+        request = urllib.request.Request(
+            f"{base}/api/profile",
+            method="POST",
+            data=json.dumps({"profile": {"career_goal": {"primary_target_role": "系统集成工程师", "primary_directions": ["智能驾驶"]}, "technical_skills": {"strong": ["Python"]}}}, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json", "X-Job-Finder": "profile-save"},
+        )
+        with urllib.request.urlopen(request, timeout=5) as response:
+            saved = json.load(response)
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+    assert initial["ok"] is True
+    assert saved["ok"] is True
+    assert saved["profile"]["career_goal"]["primary_target_role"] == "系统集成工程师"
+    assert recalculated == [tmp_path / "jobs_raw.json"]
+
+
 def test_local_viewer_starts_analysis_and_reports_completion(tmp_path, monkeypatch):
     captured = {}
 
@@ -282,7 +323,7 @@ def test_report_url_contains_current_report_version(tmp_path, monkeypatch):
 
     assert url == (
         "http://127.0.0.1:9876/report.html"
-        f"?v={report.stat().st_mtime_ns}"
+        f"?v={report.stat().st_mtime_ns}&local=1"
     )
 
 

@@ -449,9 +449,38 @@ def score_job(
     direction = _direction_score(job, text, rules, matched, gaps)
     skill = _skill_score(text, rules, profile, matched, gaps)
     experience = _experience_score(text, rules, matched)
+    experience_entries: list[str] = []
+    for key in ("projects", "current_experience", "experiences"):
+        values = profile.get(key)
+        if not isinstance(values, list):
+            continue
+        for value in values:
+            if isinstance(value, str):
+                experience_entries.append(value)
+            elif isinstance(value, dict):
+                for field in ("name", "role", "description", "work_directions", "evidence"):
+                    item = value.get(field)
+                    if isinstance(item, list):
+                        experience_entries.extend(str(entry) for entry in item)
+                    elif item:
+                        experience_entries.append(str(item))
+    experience_hits = [item for item in experience_entries if len(item.strip()) >= 2 and _contains(text, item)]
+    if experience_hits:
+        experience = min(20, experience + min(4, len(experience_hits)))
+        matched.append(f"画像经历命中：{', '.join(experience_hits[:3])}")
     education = _education_score(job, text, matched, gaps, hard_risks)
     career = _career_score(job, text, rules, profile)
     hard = _hard_requirement_score(job, text, rules, gaps, hard_risks)
+    custom_bonus = _profile_list(profile, "custom_bonus")
+    custom_risks = _profile_list(profile, "custom_risks")
+    bonus_hits = [item for item in custom_bonus if _contains(text, item)]
+    risk_hits = [item for item in custom_risks if _contains(text, item)]
+    if bonus_hits:
+        career = min(10, career + min(3, len(bonus_hits)))
+        matched.append(f"画像加分项命中：{', '.join(bonus_hits[:3])}")
+    if risk_hits:
+        career = max(0, career - min(4, len(risk_hits) * 2))
+        gaps.append(f"画像风险项命中：{', '.join(risk_hits[:3])}")
     total = max(0, min(100, direction + skill + experience + education + career + hard))
     recommendation = _recommendation(total, rules)
     matched = _unique(matched)
