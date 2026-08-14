@@ -75,7 +75,7 @@
       text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
     }
-    button, input, select { font: inherit; }
+    button, input, select, textarea { font: inherit; }
     button { cursor: pointer; }
     button:disabled { cursor: not-allowed; opacity: .58; transform: none !important; }
     a { color: var(--primary); text-underline-offset: 3px; }
@@ -332,7 +332,7 @@
     }
     .history-status.error { color: var(--danger); }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
       min-height: 42px;
       padding: 8px 11px;
@@ -342,11 +342,17 @@
       border-radius: var(--radius-sm);
       transition: var(--interactive);
     }
-    input::placeholder { color: var(--text-muted); opacity: 1; }
-    input:hover, select:hover { border-color: var(--primary); }
-    input:focus, select:focus {
+    input::placeholder, textarea::placeholder { color: var(--text-muted); opacity: 1; }
+    input:hover, select:hover, textarea:hover { border-color: var(--primary); }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 13%, transparent);
+    }
+    input:disabled, select:disabled, textarea:disabled {
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      cursor: not-allowed;
     }
     button {
       min-height: 42px;
@@ -1371,31 +1377,70 @@
     .history-trigger > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sort-trigger { color: var(--primary); background: var(--primary-soft); border-color: color-mix(in oklch, var(--primary) 28%, var(--border)); }
     .dropdown-chevron { flex: 0 0 auto; color: currentColor; font-size: 1.1rem; line-height: 1; }
-    .custom-menu { position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; display: grid; width: min(420px, calc(100vw - 48px)); max-height: min(420px, calc(100dvh - 120px)); gap: 2px; overflow-y: auto; padding: 6px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: 0 8px 24px oklch(0.22 0.03 250 / .14); scrollbar-gutter: stable; }
+    .custom-menu { position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; display: grid; width: min(420px, calc(100vw - 48px)); max-height: min(420px, calc(100dvh - 120px)); gap: 3px; overflow-y: auto; padding: 6px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: 0 8px 18px -10px oklch(0.22 0.05 250 / .55); scrollbar-gutter: stable; }
     .sort-menu { width: 100%; min-width: 190px; }
     .custom-option { display: grid; width: 100%; gap: 3px; padding: 9px 10px; color: var(--text-soft); text-align: left; background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); font: inherit; cursor: pointer; }
     .custom-option:hover, .custom-option:focus-visible { color: var(--primary); background: var(--primary-soft); border-color: color-mix(in oklch, var(--primary) 28%, var(--border)); outline: none; }
     .custom-option.is-selected { color: var(--primary); background: color-mix(in oklch, var(--primary-soft) 82%, white); border-color: color-mix(in oklch, var(--primary) 34%, var(--border)); }
     .history-option-name { overflow-wrap: anywhere; font-weight: 750; }
     .history-option-meta { color: var(--text-muted); font-size: .76rem; font-weight: 600; }
+    .profile-shell { display: grid; width: 100%; gap: 18px; }
+    .profile-overview-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      overflow: hidden;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .profile-overview-item { min-width: 0; padding: 14px 16px; background: var(--surface); }
+    .profile-overview-item span { display: block; color: var(--text-muted); font-size: .76rem; font-weight: 700; }
+    .profile-overview-item strong { display: block; margin-top: 4px; overflow: hidden; color: var(--text); text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+    .profile-overview-item:first-child { background: var(--primary-soft); }
+    .profile-overview-item:first-child strong { color: var(--primary); }
+    .profile-tabs { display: flex; gap: 3px; overflow-x: auto; padding: 4px; background: var(--surface-muted); border-radius: 10px; }
+    .profile-tab { min-height: 38px; padding: 7px 14px; color: var(--text-soft); background: transparent; border: 0; border-radius: 7px; font-weight: 700; white-space: nowrap; }
+    .profile-tab:hover { color: var(--primary); background: color-mix(in oklch, var(--surface) 72%, transparent); }
+    .profile-tab.is-active { color: var(--primary); background: var(--surface); box-shadow: 0 2px 6px -5px oklch(0.22 0.05 250 / .55); }
+    .profile-tab-panel { display: none; }
+    .profile-tab-panel.is-active { display: block; }
     .profile-panel { width: 100%; }
+    .profile-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; margin: 18px 0 20px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .profile-summary-grid div { min-width: 0; padding: 12px 14px; background: var(--surface-soft); }
+    .profile-summary-grid dt { color: var(--text-muted); font-size: .76rem; }
+    .profile-summary-grid dd { margin: 3px 0 0; overflow-wrap: anywhere; color: var(--text); font-weight: 700; }
     .local-only-badge { flex: 0 0 auto; padding: 5px 9px; color: var(--success); background: var(--success-soft); border-radius: 999px; font-size: .76rem; font-weight: 750; }
-    .profile-form { display: grid; gap: 18px; max-width: 980px; }
+    .profile-form { display: grid; gap: 0; }
+    .profile-form-section { margin: 0; padding: 0 0 22px; border: 0; }
+    .profile-form-section + .profile-form-section { padding-top: 22px; border-top: 1px solid var(--border); }
+    .profile-form-section legend { width: 100%; margin-bottom: 14px; padding: 0; color: var(--text); font-size: 1rem; font-weight: 800; }
     .profile-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .profile-form-grid .wide { grid-column: 1 / -1; }
-    .field textarea { width: 100%; min-height: 44px; padding: 10px 11px; resize: vertical; line-height: 1.65; }
+    .field textarea { min-height: 72px; resize: vertical; line-height: 1.7; }
     .list-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .list-actions button { padding: 4px 8px; color: var(--primary); background: transparent; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: .74rem; cursor: pointer; }
+    .list-actions button { min-height: 30px; padding: 4px 8px; color: var(--primary); background: transparent; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: .74rem; cursor: pointer; }
     .list-actions button:hover, .list-actions button:focus-visible { background: var(--primary-soft); border-color: var(--primary); outline: none; }
-    .profile-form-footer { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding-top: 4px; border-top: 1px solid var(--border); }
+    .profile-form-footer { position: sticky; bottom: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 0 -24px -24px; padding: 13px 24px; background: color-mix(in oklch, var(--surface) 96%, var(--bg)); border-top: 1px solid var(--border); }
     .form-status { color: var(--text-muted); font-size: .82rem; }
     .form-status.is-error { color: var(--danger); }
-    .profile-impact { display: grid; gap: 4px; max-width: 74ch; margin-top: 20px; padding: 14px 16px; color: var(--text-soft); background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-sm); line-height: 1.75; }
-    .profile-impact strong { color: var(--text); }
+    .matching-rule-list { display: grid; gap: 1px; overflow: hidden; margin-top: 18px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .matching-rule-list div { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 16px; padding: 13px 14px; background: var(--surface-soft); }
+    .matching-rule-list strong { color: var(--text); }
+    .matching-rule-list span { color: var(--text-soft); line-height: 1.75; }
+    .profile-matching-actions { margin-top: 20px; }
     .analysis-panel .section-copy, .audit-note p { max-width: 72ch; line-height: 1.8; text-wrap: pretty; }
-    .analysis-form, .analysis-status { width: min(100%, 1024px); max-width: none; }
+    .analysis-panel { padding: 0; overflow: hidden; }
+    .analysis-workspace { display: grid; min-height: min(540px, calc(100vh - 190px)); grid-template-columns: minmax(0, 1.55fr) minmax(280px, .72fr); }
+    .analysis-main { min-width: 0; padding: 28px; }
+    .analysis-main .section-copy { margin-bottom: 0; }
+    .analysis-form, .analysis-status { width: 100%; max-width: none; }
+    .analysis-form { margin-top: 24px; }
     .analysis-status { margin-top: 28px; }
+    .analysis-guide { min-width: 0; padding: 28px 24px; background: var(--surface-soft); border-left: 1px solid var(--border); }
+    .analysis-guide-copy { margin: 6px 0 0; color: var(--text-muted); font-size: .82rem; }
     .analysis-log { width: 100%; }
+    .audit-note p { margin-top: 8px; font-size: .92rem; line-height: 1.85; }
     @keyframes page-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes row-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes detail-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -1421,6 +1466,9 @@
       .main-panel.is-detail-page { display: flex; min-height: 100dvh; overflow: hidden; padding-block: 8px; }
       .job-detail-page:not([hidden]) { min-height: calc(100dvh - 16px); }
       .audit-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .analysis-workspace { grid-template-columns: 1fr; }
+      .analysis-guide { border-top: 1px solid var(--border); border-left: 0; }
+      .profile-overview-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 620px) {
       .topbar-inner { align-items: flex-start; }
@@ -1438,9 +1486,13 @@
       .profile-form-grid .wide { grid-column: auto; }
       .profile-form-footer { align-items: stretch; }
       .profile-form-footer .form-status { flex-basis: 100%; }
+      .profile-summary-grid, .matching-rule-list div { grid-template-columns: 1fr; }
+      .profile-tabs { flex-wrap: wrap; overflow-x: visible; }
+      .profile-tab { flex: 1 1 calc(50% - 3px); }
     }
     @media (max-width: 460px) {
       .audit-stat-grid { grid-template-columns: 1fr; }
+      .profile-overview-strip { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -1513,44 +1565,121 @@
 
       <main class="page-container">
         <section class="report-view" data-view-panel="profile" aria-labelledby="profile-title" hidden>
-          <section class="content-panel profile-panel">
-            <div class="section-heading"><div><h2 id="profile-title">个人画像</h2><p>画像只保存在本机，用于重新计算岗位分数、推荐理由与风险提示。保存后会立即刷新当前报告。</p></div><span class="local-only-badge">本地保存</span></div>
-            <form id="profile-form" class="profile-form" novalidate>
-              <div class="profile-form-grid">
-                <label class="field"><span>毕业年份</span><input id="profile-graduation-year" inputmode="numeric" placeholder="例如 2027"></label>
-                <label class="field"><span>最高学历</span><input id="profile-degree" placeholder="例如 硕士"></label>
-                <label class="field wide"><span>专业</span><input id="profile-major" placeholder="例如 控制工程、自动化"></label>
-                <label class="field wide"><span>求职方向</span><textarea id="profile-directions" rows="2" placeholder="每行一个方向，例如：智能驾驶系统集成"></textarea><small>方向匹配影响推荐排名与推荐等级。</small><span class="list-actions"><button type="button" data-list-add="profile-directions">添加一行</button><button type="button" data-list-remove="profile-directions">删除最后一行</button></span></label>
-                <label class="field wide"><span>目标岗位</span><textarea id="profile-target-roles" rows="2" placeholder="每行一个目标岗位，例如：系统集成与验证工程师"></textarea><small>目标岗位会参与岗位名称、职能和推荐理由匹配。</small><span class="list-actions"><button type="button" data-list-add="profile-target-roles">添加一行</button><button type="button" data-list-remove="profile-target-roles">删除最后一行</button></span></label>
-                <label class="field wide"><span>技能关键词</span><textarea id="profile-skills" rows="3" placeholder="每行一个技能，可按熟练程度填写"></textarea><small>技能命中岗位要求会提升技术能力分，并显示匹配依据。</small><span class="list-actions"><button type="button" data-list-add="profile-skills">添加一行</button><button type="button" data-list-remove="profile-skills">删除最后一行</button></span></label>
-                <label class="field wide"><span>项目经历</span><textarea id="profile-projects" rows="3" placeholder="每行一段项目经历，建议包含技术栈和结果"></textarea><span class="list-actions"><button type="button" data-list-add="profile-projects">添加一行</button><button type="button" data-list-remove="profile-projects">删除最后一行</button></span></label>
-                <label class="field wide"><span>实习或工作经历</span><textarea id="profile-experience" rows="3" placeholder="每行一段经历，建议包含职责、协作范围和结果"></textarea><small>经历关键词会影响实际经历分与推荐理由。</small><span class="list-actions"><button type="button" data-list-add="profile-experience">添加一行</button><button type="button" data-list-remove="profile-experience">删除最后一行</button></span></label>
-                <label class="field"><span>目标城市</span><textarea id="profile-cities" rows="2" placeholder="每行一个城市；不限制可留空"></textarea><span class="list-actions"><button type="button" data-list-add="profile-cities">添加一行</button><button type="button" data-list-remove="profile-cities">删除最后一行</button></span></label>
-                <label class="field"><span>不接受的岗位或方向</span><textarea id="profile-avoid" rows="2" placeholder="每行一个限制条件"></textarea><small>命中限制时会显示风险并降低推荐优先级。</small><span class="list-actions"><button type="button" data-list-add="profile-avoid">添加一行</button><button type="button" data-list-remove="profile-avoid">删除最后一行</button></span></label>
-                <label class="field wide"><span>自定义加分项</span><textarea id="profile-bonus" rows="2" placeholder="每行一个加分项，例如：接受跨城市工作"></textarea><span class="list-actions"><button type="button" data-list-add="profile-bonus">添加一行</button><button type="button" data-list-remove="profile-bonus">删除最后一行</button></span></label>
-                <label class="field wide"><span>自定义风险项</span><textarea id="profile-risk" rows="2" placeholder="每行一个风险项，例如：长期出差"></textarea><span class="list-actions"><button type="button" data-list-add="profile-risk">添加一行</button><button type="button" data-list-remove="profile-risk">删除最后一行</button></span></label>
-              </div>
-              <div class="profile-form-footer"><span id="profile-save-status" class="form-status" role="status" aria-live="polite">读取本机画像中…</span><button class="primary-button" id="profile-save" type="submit">保存并重新评分</button></div>
-            </form>
-            <div class="profile-impact"><strong>评分如何使用画像</strong><span>方向与目标岗位影响方向匹配，技能和经历影响能力证据，学历影响门槛判断，城市与不接受项用于风险提示，加分与风险项用于推荐理由。</span></div>
-          </section>
+          <div class="profile-shell">
+            <div class="profile-overview-strip" id="profile-overview" aria-label="个人画像摘要">
+              <div class="profile-overview-item"><span>首要目标</span><strong id="profile-overview-target">读取中</strong></div>
+              <div class="profile-overview-item"><span>求职方向</span><strong id="profile-overview-directions">读取中</strong></div>
+              <div class="profile-overview-item"><span>技能证据</span><strong id="profile-overview-skills">读取中</strong></div>
+              <div class="profile-overview-item"><span>经历记录</span><strong id="profile-overview-experience">读取中</strong></div>
+            </div>
+            <div class="profile-tabs" role="tablist" aria-label="个人画像功能">
+              <button class="profile-tab is-active" type="button" role="tab" aria-selected="true" data-profile-tab="overview">画像概览</button>
+              <button class="profile-tab" type="button" role="tab" aria-selected="false" data-profile-tab="edit">手动编辑</button>
+              <button class="profile-tab" type="button" role="tab" aria-selected="false" data-profile-tab="matching">匹配设置</button>
+            </div>
+            <div class="profile-tab-panel is-active" data-profile-panel="overview">
+              <section class="content-panel profile-panel">
+                <div class="section-heading"><div><h2 id="profile-title">画像状态</h2><p>岗位匹配只读取正式保存的本机画像，保存后会重新计算当前岗位报告。</p></div><span class="local-only-badge">本地保存</span></div>
+                <dl class="profile-summary-grid" id="profile-summary-details">
+                  <div><dt>学历与专业</dt><dd id="profile-summary-education">读取中</dd></div>
+                  <div><dt>毕业年份</dt><dd id="profile-summary-year">读取中</dd></div>
+                  <div><dt>目标城市</dt><dd id="profile-summary-cities">读取中</dd></div>
+                  <div><dt>画像状态</dt><dd id="profile-summary-state">读取中</dd></div>
+                </dl>
+                <div class="button-row"><button class="primary-button" type="button" data-profile-open="edit">编辑个人画像</button><button class="secondary-button" type="button" data-profile-open="matching">查看匹配设置</button></div>
+              </section>
+            </div>
+            <div class="profile-tab-panel" data-profile-panel="edit">
+              <section class="content-panel profile-panel">
+                <div class="section-heading"><div><h2>编辑个人画像</h2><p>只填写能够解释岗位匹配的事实、目标和限制，列表内容每行一项。</p></div><span class="local-only-badge">本地保存</span></div>
+                <form id="profile-form" class="profile-form" novalidate>
+                  <fieldset class="profile-form-section">
+                    <legend>基本信息</legend>
+                    <div class="profile-form-grid">
+                      <label class="field"><span>毕业年份</span><input id="profile-graduation-year" inputmode="numeric" placeholder="例如 2027"></label>
+                      <label class="field"><span>最高学历</span><input id="profile-degree" placeholder="例如 硕士"></label>
+                      <label class="field"><span>学校</span><input id="profile-school" placeholder="填写最高学历所在学校"></label>
+                      <label class="field"><span>专业</span><input id="profile-major" placeholder="例如 控制工程、自动化"></label>
+                      <label class="field wide"><span>个人概述</span><textarea id="profile-summary" rows="3" placeholder="概括求职定位、核心经历与能力边界"></textarea><small>建议只保留与岗位匹配有关、可以核验的事实。</small></label>
+                    </div>
+                  </fieldset>
+                  <fieldset class="profile-form-section">
+                    <legend>求职目标</legend>
+                    <div class="profile-form-grid">
+                      <label class="field wide"><span>目标岗位</span><textarea id="profile-target-roles" rows="2" placeholder="每行一个目标岗位，例如：系统集成与验证工程师"></textarea><small>至少填写一项，目标岗位参与岗位名称、职能和推荐理由匹配。</small><span class="list-actions"><button type="button" data-list-add="profile-target-roles">添加一行</button><button type="button" data-list-remove="profile-target-roles">删除最后一行</button></span></label>
+                      <label class="field wide"><span>求职方向</span><textarea id="profile-directions" rows="3" placeholder="每行一个方向，例如：智能驾驶系统集成"></textarea><small>方向匹配影响推荐排名与推荐等级。</small><span class="list-actions"><button type="button" data-list-add="profile-directions">添加一行</button><button type="button" data-list-remove="profile-directions">删除最后一行</button></span></label>
+                      <label class="field"><span>目标城市</span><textarea id="profile-cities" rows="2" placeholder="每行一个城市，不限制可留空"></textarea><span class="list-actions"><button type="button" data-list-add="profile-cities">添加一行</button><button type="button" data-list-remove="profile-cities">删除最后一行</button></span></label>
+                      <label class="field"><span>行业偏好</span><textarea id="profile-industries" rows="2" placeholder="每行一个行业，不限制可留空"></textarea><span class="list-actions"><button type="button" data-list-add="profile-industries">添加一行</button><button type="button" data-list-remove="profile-industries">删除最后一行</button></span></label>
+                      <label class="field wide"><span>不接受的岗位或方向</span><textarea id="profile-avoid" rows="2" placeholder="每行一个明确限制条件"></textarea><small>岗位明确命中限制时会形成风险，不明确时应交由人工确认。</small><span class="list-actions"><button type="button" data-list-add="profile-avoid">添加一行</button><button type="button" data-list-remove="profile-avoid">删除最后一行</button></span></label>
+                    </div>
+                  </fieldset>
+                  <fieldset class="profile-form-section">
+                    <legend>技能与经历</legend>
+                    <div class="profile-form-grid">
+                      <label class="field wide"><span>核心技能</span><textarea id="profile-skills" rows="3" placeholder="每行一个已经熟练掌握的技能"></textarea><small>技能命中岗位要求会提升技术能力分，并显示匹配依据。</small><span class="list-actions"><button type="button" data-list-add="profile-skills">添加一行</button><button type="button" data-list-remove="profile-skills">删除最后一行</button></span></label>
+                      <label class="field"><span>项目中使用过的技能</span><textarea id="profile-skills-project" rows="3" placeholder="每行一个具有项目证据的技能"></textarea></label>
+                      <label class="field"><span>基础或正在学习</span><textarea id="profile-skills-learning" rows="3" placeholder="每行一个基础或在学技能"></textarea></label>
+                      <label class="field wide"><span>项目经历</span><textarea id="profile-projects" rows="3" placeholder="每行一段项目经历，建议包含技术栈和结果"></textarea><span class="list-actions"><button type="button" data-list-add="profile-projects">添加一行</button><button type="button" data-list-remove="profile-projects">删除最后一行</button></span></label>
+                      <label class="field wide"><span>实习或工作经历</span><textarea id="profile-experience" rows="3" placeholder="每行一段经历，建议包含职责、协作范围和结果"></textarea><small>经历关键词影响实际经历分与推荐理由。</small><span class="list-actions"><button type="button" data-list-add="profile-experience">添加一行</button><button type="button" data-list-remove="profile-experience">删除最后一行</button></span></label>
+                    </div>
+                  </fieldset>
+                  <fieldset class="profile-form-section">
+                    <legend>补充规则</legend>
+                    <div class="profile-form-grid">
+                      <label class="field wide"><span>自定义加分项</span><textarea id="profile-bonus" rows="2" placeholder="每行一个可在岗位文本中核对的加分条件"></textarea><span class="list-actions"><button type="button" data-list-add="profile-bonus">添加一行</button><button type="button" data-list-remove="profile-bonus">删除最后一行</button></span></label>
+                      <label class="field wide"><span>自定义风险项</span><textarea id="profile-risk" rows="2" placeholder="每行一个可在岗位文本中核对的风险条件"></textarea><span class="list-actions"><button type="button" data-list-add="profile-risk">添加一行</button><button type="button" data-list-remove="profile-risk">删除最后一行</button></span></label>
+                    </div>
+                  </fieldset>
+                  <div class="profile-form-footer"><span id="profile-save-status" class="form-status" role="status" aria-live="polite">读取本机画像中…</span><button class="primary-button" id="profile-save" type="submit">保存并重新评分</button></div>
+                </form>
+              </section>
+            </div>
+            <div class="profile-tab-panel" data-profile-panel="matching">
+              <section class="content-panel profile-panel">
+                <h2>匹配设置</h2>
+                <p class="section-copy">评分优先使用岗位文本中的明确证据。信息不足时保留人工确认，不把缺失信息直接判断为不满足。</p>
+                <div class="matching-rule-list">
+                  <div><strong>方向与岗位</strong><span>首要目标、备选岗位和求职方向共同影响方向匹配与推荐排序。</span></div>
+                  <div><strong>技能与经历</strong><span>技能、项目和工作经历用于核对技术要求，并写入匹配证据和能力差距。</span></div>
+                  <div><strong>学历与专业</strong><span>只在岗位明确提出学历、届次或专业要求时判断门槛，描述不明确时不擅自扣分。</span></div>
+                  <div><strong>城市与限制</strong><span>城市默认是软偏好；明确排除的岗位、方向和自定义风险会进入风险提示。</span></div>
+                  <div><strong>评分结果</strong><span>总分由方向、技能、经历、学历、发展价值和硬性门槛组成，岗位详情保留每项证据。</span></div>
+                </div>
+                <div class="button-row profile-matching-actions"><button class="primary-button" type="button" data-profile-open="edit">修改画像与限制</button></div>
+              </section>
+            </div>
+          </div>
         </section>
         <section class="report-view" data-view-panel="start" aria-labelledby="analysis-title" hidden>
           <section class="content-panel analysis-panel">
-            <h2 id="analysis-title">采集并匹配真实岗位</h2>
-            <p class="section-copy">粘贴公开招聘岗位列表的 HTTPS 网址。工具会识别招聘系统、采集岗位并使用本地画像生成可解释排名。</p>
-            <form class="analysis-form" id="analysis-form">
-              <label class="field full" for="analysis-url">
-                <span>招聘岗位列表网址</span>
-                <input id="analysis-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://company.example/jobs" required>
-                <small id="analysis-local-note">网址仅发送到本机服务；请勿输入包含账号、密码或个人 Token 的网址。</small>
-              </label>
-              <div class="button-row"><button class="primary-button" id="analysis-submit" type="submit" disabled>启动岗位分析</button></div>
-            </form>
-            <div class="analysis-status" id="analysis-status" data-state="idle" role="status" aria-live="polite" hidden>
-              <div class="analysis-status-header"><div class="analysis-status-copy"><strong id="analysis-status-title">等待启动</strong><span id="analysis-status-message">提交网址后会在这里显示采集进度。</span></div><span class="task-state" id="analysis-state-label">未开始</span></div>
-              <div class="analysis-progress" id="analysis-progress" aria-hidden="true" hidden></div>
-              <pre class="analysis-log" id="analysis-log" hidden></pre>
+            <div class="analysis-workspace">
+              <div class="analysis-main">
+                <h2 id="analysis-title">采集并匹配真实岗位</h2>
+                <p class="section-copy">粘贴公开招聘岗位列表的 HTTPS 网址。工具会识别招聘系统，采集正式校招岗位，并使用本地画像生成可解释排名。</p>
+                <form class="analysis-form" id="analysis-form">
+                  <label class="field full" for="analysis-url">
+                    <span>招聘岗位列表网址</span>
+                    <input id="analysis-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://company.example/jobs" required>
+                    <small id="analysis-local-note">仅支持公开岗位列表页，请勿输入包含账号、密码或个人 Token 的网址。</small>
+                  </label>
+                  <div class="button-row"><button class="primary-button" id="analysis-submit" type="submit" disabled>启动岗位分析</button></div>
+                </form>
+                <div class="analysis-status" id="analysis-status" data-state="idle" role="status" aria-live="polite" hidden>
+                  <div class="analysis-status-header"><div class="analysis-status-copy"><strong id="analysis-status-title">等待启动</strong><span id="analysis-status-message">提交网址后会在这里显示采集进度。</span></div><span class="task-state" id="analysis-state-label">未开始</span></div>
+                  <div class="analysis-progress" id="analysis-progress" aria-hidden="true" hidden></div>
+                  <pre class="analysis-log" id="analysis-log" hidden></pre>
+                </div>
+              </div>
+              <aside class="analysis-guide" aria-labelledby="analysis-guide-title">
+                <h2 id="analysis-guide-title">本次任务会完成</h2>
+                <p class="analysis-guide-copy">采集、筛选和排名均在本机运行。</p>
+                <ol class="analysis-steps">
+                  <li><div><strong>识别招聘入口</strong><p>确认招聘系统和项目范围，避免跨项目混采。</p></div></li>
+                  <li><div><strong>采集并核对数量</strong><p>按页读取岗位，记录服务端数量、缺失项和失败页。</p></div></li>
+                  <li><div><strong>筛选正式校招</strong><p>保留目标届正式岗位，排除实习和明显届次冲突。</p></div></li>
+                  <li><div><strong>生成匹配排名</strong><p>按本机画像给出分数、推荐理由、能力差距和风险。</p></div></li>
+                </ol>
+              </aside>
             </div>
           </section>
         </section>
@@ -1586,7 +1715,7 @@
             <h2 id="audit-title">采集对账</h2><p class="section-copy">核对招聘站点返回数量、实际采集数量、届次筛选和失败页面。</p>
             <div class="audit-summary"><div><strong id="audit-heading">采集结果完整</strong><p id="audit-description">未发现缺失岗位或失败页。</p></div><span class="audit-state" id="audit-state">已完成</span></div>
             <dl class="audit-stat-grid" id="summary"></dl>
-            <div class="audit-note"><h3>如何理解这些数字</h3><p>服务端岗位是招聘接口报告的总量，实际采集是本次收到的岗位数量，去重岗位只按岗位 ID 计算。缺失数量或失败页不为零时，应先补采，再使用排名结果。</p></div>
+            <div class="audit-note"><h3>如何理解这些数字</h3><p>“服务端岗位”来自招聘接口报告的总量，“实际采集”是本次收到的岗位数量；去重岗位仅按岗位 ID 统计。若缺失数量或失败页不为零，请先补采，再查看排名。</p></div>
           </section>
         </section>
       </main>
@@ -1686,13 +1815,21 @@
           $("history-select").value = active.href;
         }
       };
-      historyTrigger.addEventListener("click", () => {
+      const toggleHistoryMenu = (forceOpen) => {
         const open = historyMenu.hidden;
         document.querySelectorAll(".custom-menu").forEach((menu) => { menu.hidden = true; });
         document.querySelectorAll(".custom-trigger").forEach((trigger) => trigger.setAttribute("aria-expanded", "false"));
-        historyMenu.hidden = !open;
-        historyTrigger.setAttribute("aria-expanded", String(open));
-        if (open) historyMenu.querySelector(".is-selected")?.focus();
+        const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : open;
+        historyMenu.hidden = !shouldOpen;
+        historyTrigger.setAttribute("aria-expanded", String(shouldOpen));
+        if (shouldOpen) historyMenu.querySelector(".is-selected")?.focus();
+      };
+      historyTrigger.addEventListener("click", () => toggleHistoryMenu());
+      historyTrigger.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          toggleHistoryMenu(true);
+        }
       });
       historyMenu.addEventListener("keydown", (event) => {
         const options = [...historyMenu.querySelectorAll(".history-option")];
@@ -1752,34 +1889,99 @@
       };
       const splitProfileLines = (value) => String(value || "").split(/[\n,，、]+/).map((item) => item.trim()).filter(Boolean);
       const profileLines = (value) => Array.isArray(value) ? value.join("\n") : "";
+      const setProfileTab = (name, { focus = false } = {}) => {
+        document.querySelectorAll("[data-profile-tab]").forEach((tab) => {
+          const active = tab.dataset.profileTab === name;
+          tab.classList.toggle("is-active", active);
+          tab.setAttribute("aria-selected", String(active));
+          tab.tabIndex = active ? 0 : -1;
+          if (active && focus) tab.focus();
+        });
+        document.querySelectorAll("[data-profile-panel]").forEach((panel) => {
+          panel.classList.toggle("is-active", panel.dataset.profilePanel === name);
+        });
+      };
+      const profileTabs = [...document.querySelectorAll("[data-profile-tab]")];
+      profileTabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => setProfileTab(tab.dataset.profileTab));
+        tab.addEventListener("keydown", (event) => {
+          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+          event.preventDefault();
+          const nextIndex = event.key === "Home" ? 0
+            : event.key === "End" ? profileTabs.length - 1
+              : (index + (event.key === "ArrowRight" ? 1 : -1) + profileTabs.length) % profileTabs.length;
+          setProfileTab(profileTabs[nextIndex].dataset.profileTab, { focus: true });
+        });
+      });
+      document.querySelectorAll("[data-profile-open]").forEach((button) => {
+        button.addEventListener("click", () => setProfileTab(button.dataset.profileOpen, { focus: true }));
+      });
+      const profileEntryText = (item) => {
+        if (typeof item === "string") return item;
+        if (!item || typeof item !== "object") return "";
+        const details = Array.isArray(item.technologies)
+          ? item.technologies
+          : (Array.isArray(item.work_directions) ? item.work_directions : []);
+        return [item.name || item.company, item.role || item.description, ...details.slice(0, 3)].filter(Boolean).join("：");
+      };
+      const renderProfileOverview = (profile) => {
+        const education = profile.education || {}, career = profile.career_goal || {}, skills = profile.technical_skills || {};
+        const directions = Array.isArray(career.primary_directions) ? career.primary_directions : [];
+        const skillCount = ["strong", "proficient_or_project_based", "basic_or_learning", "engineering_capabilities"]
+          .reduce((count, key) => count + (Array.isArray(skills[key]) ? skills[key].length : 0), 0);
+        const experiences = Array.isArray(profile.current_experience) ? profile.current_experience : (Array.isArray(profile.experiences) ? profile.experiences : []);
+        const target = career.primary_target_role || "尚未填写";
+        $("profile-overview-target").textContent = target;
+        $("profile-overview-directions").textContent = directions.length ? `${directions.length} 个方向` : "尚未填写";
+        $("profile-overview-skills").textContent = skillCount ? `${skillCount} 项技能` : "尚未填写";
+        $("profile-overview-experience").textContent = experiences.length ? `${experiences.length} 段经历` : "尚未填写";
+        $("profile-summary-education").textContent = [education.highest_degree, education.graduate_major || education.undergraduate_major].filter(Boolean).join(" · ") || "尚未填写";
+        $("profile-summary-year").textContent = education.graduation_year ? `${education.graduation_year} 届` : "尚未填写";
+        $("profile-summary-cities").textContent = (career.preferred_locations || []).join("、") || "未限制城市";
+        $("profile-summary-state").textContent = target === "尚未填写" ? "需要补充目标岗位" : "可用于岗位匹配";
+      };
       const loadProfileForm = (profile) => {
         const education = profile.education || {}, career = profile.career_goal || {}, skills = profile.technical_skills || {};
         $("profile-graduation-year").value = education.graduation_year || "";
         $("profile-degree").value = education.highest_degree || "";
+        $("profile-school").value = education.graduate_school || education.undergraduate_school || "";
         $("profile-major").value = education.graduate_major || education.undergraduate_major || "";
+        $("profile-summary").value = profile.candidate_summary || "";
         $("profile-directions").value = profileLines(career.primary_directions);
         $("profile-target-roles").value = [career.primary_target_role, ...(career.secondary_directions || [])].filter(Boolean).join("\n");
-        $("profile-skills").value = [...(skills.strong || []), ...(skills.proficient_or_project_based || []), ...(skills.basic_or_learning || [])].join("\n");
-        $("profile-projects").value = profileLines((profile.projects || []).map((item) => typeof item === "string" ? item : item.name || item.description || ""));
-        $("profile-experience").value = profileLines((profile.current_experience || []).map((item) => typeof item === "string" ? item : [item.company, item.role, ...(item.work_directions || [])].filter(Boolean).join("：")));
+        $("profile-skills").value = profileLines(skills.strong);
+        $("profile-skills-project").value = profileLines(skills.proficient_or_project_based);
+        $("profile-skills-learning").value = profileLines(skills.basic_or_learning);
+        const projects = Array.isArray(profile.projects) && profile.projects.length ? profile.projects : (Array.isArray(profile.project_experience) ? profile.project_experience : []);
+        const experiences = Array.isArray(profile.current_experience) ? profile.current_experience : (Array.isArray(profile.experiences) ? profile.experiences : []);
+        const projectText = profileLines(projects.map(profileEntryText).filter(Boolean));
+        const experienceText = profileLines(experiences.map(profileEntryText).filter(Boolean));
+        $("profile-projects").value = projectText;
+        $("profile-experience").value = experienceText;
         $("profile-cities").value = profileLines(career.preferred_locations);
+        $("profile-industries").value = profileLines(career.preferred_industries);
         $("profile-avoid").value = profileLines(profile.avoid_roles);
         $("profile-bonus").value = profileLines(profile.custom_bonus);
         $("profile-risk").value = profileLines(profile.custom_risks);
+        window.__profileFieldSnapshots = { projects: projectText, experience: experienceText };
+        renderProfileOverview(profile);
       };
       const formProfile = () => {
         const existing = window.__profile || {};
         const directions = splitProfileLines($("profile-directions").value);
         const targetRoles = splitProfileLines($("profile-target-roles").value);
-        const skills = splitProfileLines($("profile-skills").value);
         return {
           ...existing,
-          candidate_summary: existing.candidate_summary || "",
-          education: { ...(existing.education || {}), graduation_year: $("profile-graduation-year").value.trim(), highest_degree: $("profile-degree").value.trim(), graduate_major: $("profile-major").value.trim() },
-          career_goal: { ...(existing.career_goal || {}), primary_target_role: targetRoles[0] || "", primary_directions: directions, secondary_directions: targetRoles.slice(1), preferred_locations: splitProfileLines($("profile-cities").value) },
-          technical_skills: { ...(existing.technical_skills || {}), strong: skills },
-          projects: splitProfileLines($("profile-projects").value),
-          current_experience: splitProfileLines($("profile-experience").value),
+          candidate_summary: $("profile-summary").value.trim(),
+          education: { ...(existing.education || {}), graduation_year: $("profile-graduation-year").value.trim(), highest_degree: $("profile-degree").value.trim(), graduate_school: $("profile-school").value.trim(), graduate_major: $("profile-major").value.trim() },
+          career_goal: { ...(existing.career_goal || {}), primary_target_role: targetRoles[0] || "", primary_directions: directions, secondary_directions: targetRoles.slice(1), preferred_locations: splitProfileLines($("profile-cities").value), preferred_industries: splitProfileLines($("profile-industries").value) },
+          technical_skills: { ...(existing.technical_skills || {}), strong: splitProfileLines($("profile-skills").value), proficient_or_project_based: splitProfileLines($("profile-skills-project").value), basic_or_learning: splitProfileLines($("profile-skills-learning").value) },
+          projects: $("profile-projects").value === window.__profileFieldSnapshots?.projects
+            ? (Array.isArray(existing.projects) ? existing.projects : [])
+            : splitProfileLines($("profile-projects").value),
+          current_experience: $("profile-experience").value === window.__profileFieldSnapshots?.experience
+            ? (Array.isArray(existing.current_experience) ? existing.current_experience : (Array.isArray(existing.experiences) ? existing.experiences : []))
+            : splitProfileLines($("profile-experience").value),
           avoid_roles: splitProfileLines($("profile-avoid").value),
           custom_bonus: splitProfileLines($("profile-bonus").value),
           custom_risks: splitProfileLines($("profile-risk").value)
@@ -1787,7 +1989,7 @@
       };
       const loadProfile = async () => {
         const status = $("profile-save-status");
-        if (!localViewer) { status.textContent = "请从新版查看分析结果快捷方式打开后编辑本地画像"; return; }
+        if (!localViewer) { renderProfileOverview({}); status.textContent = "请从新版查看分析结果快捷方式打开后编辑本地画像"; $("profile-save").disabled = true; return; }
         try { const payload = await profileApi("/api/profile"); window.__profile = payload.profile || {}; loadProfileForm(window.__profile); status.textContent = payload.summary?.has_profile ? "已载入本机画像" : "尚未建立画像，可从空白表单开始"; }
         catch (error) { status.textContent = error.message; status.classList.add("is-error"); }
       };
@@ -1795,9 +1997,13 @@
         event.preventDefault();
         const status = $("profile-save-status"), button = $("profile-save");
         button.disabled = true; status.classList.remove("is-error"); status.textContent = "正在保存并重新评分…";
-        try { const payload = await profileApi("/api/profile", { method: "POST", headers: { "X-Job-Finder": "profile-save" }, body: JSON.stringify({ profile: formProfile() }) }); window.__profile = payload.profile || {}; status.textContent = payload.message || "画像已保存"; window.setTimeout(() => window.location.assign(`/report.html?updated=${Date.now()}&local=1#/priority`), 700); }
+        try { const payload = await profileApi("/api/profile", { method: "POST", headers: { "X-Job-Finder": "profile-save" }, body: JSON.stringify({ profile: formProfile() }) }); window.__profile = payload.profile || {}; loadProfileForm(window.__profile); status.textContent = payload.message || "画像已保存"; window.setTimeout(() => window.location.assign(`/report.html?updated=${Date.now()}&local=1#/priority`), 700); }
         catch (error) { status.textContent = error.message || "保存失败"; status.classList.add("is-error"); }
         finally { button.disabled = false; }
+      });
+      $("profile-form").addEventListener("input", () => {
+        const status = $("profile-save-status");
+        if (localViewer && !status.classList.contains("is-error")) status.textContent = "有未保存的画像修改";
       });
       document.querySelectorAll("[data-list-add], [data-list-remove]").forEach((button) => button.addEventListener("click", () => {
         const field = $(button.dataset.listAdd || button.dataset.listRemove);
@@ -2117,7 +2323,9 @@
       };
       const bindSortPicker = (kind) => {
         const picker = document.querySelector(`[data-select="${kind === "priority" ? "priority-sort" : "jobs-sort"}"]`), trigger = picker.querySelector(".sort-trigger"), menu = picker.querySelector(".sort-menu");
-        trigger.addEventListener("click", () => { const open = menu.hidden; closeSortMenus(); closeHistoryMenu(); menu.hidden = !open; trigger.setAttribute("aria-expanded", String(open)); if (open) menu.querySelector(".is-selected")?.focus(); });
+        const toggleMenu = (forceOpen) => { const open = menu.hidden; closeSortMenus(); closeHistoryMenu(); const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : open; menu.hidden = !shouldOpen; trigger.setAttribute("aria-expanded", String(shouldOpen)); if (shouldOpen) menu.querySelector(".is-selected")?.focus(); };
+        trigger.addEventListener("click", () => toggleMenu());
+        trigger.addEventListener("keydown", (event) => { if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); toggleMenu(true); } });
         menu.addEventListener("keydown", (event) => { const options = [...menu.querySelectorAll(".sort-option")], current = options.indexOf(document.activeElement); if (event.key === "Escape") { closeSortMenus(); trigger.focus(); } else if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); const step = event.key === "ArrowDown" ? 1 : -1; options[Math.max(0, Math.min(options.length - 1, current + step))]?.focus(); } else if (event.key === "Enter") { event.preventDefault(); document.activeElement?.click(); } });
         renderSortPicker(kind);
       };

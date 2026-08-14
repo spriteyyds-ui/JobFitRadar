@@ -49,11 +49,13 @@
 
 ![JobFitRadar 移动端优先岗位界面](docs/images/mobile-overview.png)
 
-### 分析记录下拉与个人画像
+### 分析记录、个人画像与启动分析
 
 ![JobFitRadar 分析记录自定义下拉](docs/images/history-dropdown.png)
 
-![JobFitRadar 个人画像编辑页](docs/images/profile.png)
+![JobFitRadar 个人画像概览](docs/images/profile.png)
+
+![JobFitRadar 启动分析页](docs/images/start-analysis.png)
 
 ## 工作流程
 
@@ -102,7 +104,7 @@ Copy-Item config\user_profile.example.json config\user_profile.json
 
 浏览器打开的是本机页面。HTML 报告内嵌样式与数据，不加载外部脚本、字体或 CDN，因此也可以直接复制到另一台电脑离线查看。
 
-在新版查看器中，侧栏的“个人画像”可以编辑毕业年份、目标岗位、技能、项目、经历、城市偏好、拒绝项和自定义加分/风险项。点击“保存并重新评分”后，画像写回 `config/user_profile.json`，已有字段会保留，岗位评分、推荐理由和风险提示会随当前报告刷新。直接双击 HTML 时仍可离线查看，但需要通过“查看分析结果”快捷方式打开本机服务才能保存画像和启动新分析。
+在新版查看器中，侧栏的“个人画像”提供画像概览、手动编辑和匹配设置。可以维护毕业年份、目标岗位、求职方向、分层技能、项目与工作经历、城市和行业偏好、拒绝项以及自定义加分/风险项。点击“保存并重新评分”后，画像写回 `config/user_profile.json`，结构化旧字段会继续保留，岗位评分、推荐理由和风险提示会随当前报告刷新。直接双击 HTML 时仍可离线查看，但需要通过“查看分析结果”快捷方式打开本机服务才能保存画像和启动新分析。
 
 ## 命令行用法
 

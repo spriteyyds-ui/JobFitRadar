@@ -143,7 +143,20 @@ def test_local_viewer_reads_and_saves_profile_then_recalculates(tmp_path, monkey
         request = urllib.request.Request(
             f"{base}/api/profile",
             method="POST",
-            data=json.dumps({"profile": {"career_goal": {"primary_target_role": "系统集成工程师", "primary_directions": ["智能驾驶"]}, "technical_skills": {"strong": ["Python"]}}}, ensure_ascii=False).encode("utf-8"),
+            data=json.dumps(
+                {
+                    "profile": {
+                        "career_goal": {
+                            "primary_target_role": "系统集成工程师",
+                            "primary_directions": ["智能驾驶"],
+                            "preferred_industries": ["智能汽车"],
+                        },
+                        "education": {"graduate_school": "示例大学"},
+                        "technical_skills": {"strong": ["Python"]},
+                    }
+                },
+                ensure_ascii=False,
+            ).encode("utf-8"),
             headers={"Content-Type": "application/json", "X-Job-Finder": "profile-save"},
         )
         with urllib.request.urlopen(request, timeout=5) as response:
@@ -155,6 +168,8 @@ def test_local_viewer_reads_and_saves_profile_then_recalculates(tmp_path, monkey
     assert initial["ok"] is True
     assert saved["ok"] is True
     assert saved["profile"]["career_goal"]["primary_target_role"] == "系统集成工程师"
+    assert saved["profile"]["career_goal"]["preferred_industries"] == ["智能汽车"]
+    assert saved["profile"]["education"]["graduate_school"] == "示例大学"
     assert recalculated == [tmp_path / "jobs_raw.json"]
 
 

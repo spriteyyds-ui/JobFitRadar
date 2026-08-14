@@ -320,6 +320,7 @@ def _normalize_profile_update(payload: object, current: dict) -> tuple[dict | No
     career = profile.get("career_goal") if isinstance(profile.get("career_goal"), dict) else {}
     skills = profile.get("technical_skills") if isinstance(profile.get("technical_skills"), dict) else {}
     education["highest_degree"] = str(education.get("highest_degree") or "").strip()[:40]
+    education["graduate_school"] = str(education.get("graduate_school") or "").strip()[:160]
     education["graduate_major"] = str(education.get("graduate_major") or "").strip()[:120]
     try:
         education["graduation_year"] = int(education.get("graduation_year")) if education.get("graduation_year") not in ("", None) else ""
@@ -328,7 +329,12 @@ def _normalize_profile_update(payload: object, current: dict) -> tuple[dict | No
     if education["graduation_year"] and not 1900 <= education["graduation_year"] <= 2200:
         return None, "毕业年份范围无效"
     career["primary_target_role"] = str(career.get("primary_target_role") or "").strip()[:160]
-    for key in ("primary_directions", "secondary_directions", "preferred_locations"):
+    for key in (
+        "primary_directions",
+        "secondary_directions",
+        "preferred_locations",
+        "preferred_industries",
+    ):
         career[key] = _profile_text_list(career.get(key))
     for key in ("strong", "proficient_or_project_based", "basic_or_learning", "engineering_capabilities"):
         skills[key] = _profile_text_list(skills.get(key))
