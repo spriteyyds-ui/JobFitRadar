@@ -1405,6 +1405,32 @@
     .profile-tab.is-active { color: var(--primary); background: var(--surface); box-shadow: 0 2px 6px -5px oklch(0.22 0.05 250 / .55); }
     .profile-tab-panel { display: none; }
     .profile-tab-panel.is-active { display: block; }
+    .privacy-notice { padding: 18px 20px; color: oklch(0.31 0.07 250); background: var(--primary-soft); border: 1px solid color-mix(in oklch, var(--primary) 24%, var(--border)); border-radius: var(--radius-md); }
+    .privacy-notice p { max-width: 80ch; margin: 6px 0 0; line-height: 1.75; }
+    .import-step-list { display: grid; gap: 18px; padding: 0; margin: 18px 0 0; list-style: none; }
+    .import-step { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 12px; align-items: start; }
+    .import-step-number { display: inline-flex; width: 42px; height: 42px; align-items: center; justify-content: center; color: white; background: var(--primary); border-radius: 999px; font-weight: 800; }
+    .import-step-body { min-width: 0; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+    .import-step-body h2 { margin-bottom: 12px; }
+    .import-step-body .section-copy { margin-bottom: 16px; }
+    .prompt-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; color: var(--text-muted); font-size: .8rem; }
+    .prompt-meta span { padding: 3px 8px; background: var(--surface-muted); border-radius: 999px; }
+    .code-area { width: 100%; min-height: 124px; padding: 12px; color: oklch(0.28 0.04 250); background: oklch(0.975 0.008 250); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-family: "Cascadia Mono", Consolas, monospace; font-size: .82rem; line-height: 1.6; resize: vertical; }
+    .code-area.is-collapsed { height: 152px; overflow: hidden; resize: none; }
+    .code-area.tall { min-height: 240px; }
+    .instruction-list { margin: 0; padding-left: 22px; color: var(--text-soft); line-height: 1.85; }
+    .file-button { position: relative; overflow: hidden; cursor: pointer; }
+    .file-button input { position: absolute; width: 1px; height: 1px; margin: -1px; opacity: 0; }
+    .import-feedback { min-height: 24px; margin-top: 12px; color: var(--text-muted); }
+    .import-feedback.is-error { padding: 11px 13px; color: var(--danger); background: var(--danger-soft); border-radius: var(--radius-sm); }
+    .import-feedback.is-success { padding: 11px 13px; color: var(--success); background: var(--success-soft); border-radius: var(--radius-sm); }
+    .import-preview { padding: 18px; color: var(--text-muted); background: var(--surface-soft); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); }
+    .import-preview.is-ready { color: var(--text); border-style: solid; }
+    .import-preview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .import-preview-grid div { min-width: 0; padding: 11px 13px; background: var(--surface); }
+    .import-preview-grid span { display: block; color: var(--text-muted); font-size: .76rem; }
+    .import-preview-grid strong { display: block; margin-top: 3px; overflow-wrap: anywhere; }
+    .import-preview-note { margin: 12px 0 0; color: var(--text-soft); line-height: 1.75; }
     .profile-panel { width: 100%; }
     .profile-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; margin: 18px 0 20px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-sm); }
     .profile-summary-grid div { min-width: 0; padding: 12px 14px; background: var(--surface-soft); }
@@ -1489,6 +1515,10 @@
       .profile-summary-grid, .matching-rule-list div { grid-template-columns: 1fr; }
       .profile-tabs { flex-wrap: wrap; overflow-x: visible; }
       .profile-tab { flex: 1 1 calc(50% - 3px); }
+      .import-step { grid-template-columns: 1fr; }
+      .import-step-number { width: 34px; height: 34px; }
+      .import-step-body { padding: 18px; }
+      .import-preview-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 460px) {
       .audit-stat-grid { grid-template-columns: 1fr; }
@@ -1574,6 +1604,7 @@
             </div>
             <div class="profile-tabs" role="tablist" aria-label="个人画像功能">
               <button class="profile-tab is-active" type="button" role="tab" aria-selected="true" data-profile-tab="overview">画像概览</button>
+              <button class="profile-tab" type="button" role="tab" aria-selected="false" data-profile-tab="import">AI 辅助导入</button>
               <button class="profile-tab" type="button" role="tab" aria-selected="false" data-profile-tab="edit">手动编辑</button>
               <button class="profile-tab" type="button" role="tab" aria-selected="false" data-profile-tab="matching">匹配设置</button>
             </div>
@@ -1588,6 +1619,49 @@
                 </dl>
                 <div class="button-row"><button class="primary-button" type="button" data-profile-open="edit">编辑个人画像</button><button class="secondary-button" type="button" data-profile-open="matching">查看匹配设置</button></div>
               </section>
+            </div>
+            <div class="profile-tab-panel" data-profile-panel="import">
+              <div class="privacy-notice">
+                <strong>原始简历不会进入本软件</strong>
+                <p>复制下方提示词，将提示词和简历发送给你自行选择的 AI 工具，再把生成的 JSON 粘贴或上传到这里。第三方 AI 工具可能会接收简历内容，请先删除身份证号、详细住址等与岗位匹配无关的信息。</p>
+              </div>
+              <ol class="import-step-list">
+                <li class="import-step">
+                  <span class="import-step-number" aria-hidden="true">1</span>
+                  <section class="import-step-body">
+                    <h2>复制画像提取提示词</h2>
+                    <div class="prompt-meta"><span>提示词版本 1.0.0</span><span>Schema 版本 1</span></div>
+                    <textarea id="profile-prompt-content" class="code-area is-collapsed" readonly aria-label="完整 AI 提示词"></textarea>
+                    <div class="button-row"><button class="primary-button" id="copy-profile-prompt" type="button">复制提示词</button><button class="secondary-button" id="toggle-profile-prompt" type="button">查看完整提示词</button><button class="secondary-button" id="load-profile-example" type="button">加载虚构示例</button></div>
+                    <div class="import-feedback" id="profile-prompt-status" role="status" aria-live="polite"></div>
+                  </section>
+                </li>
+                <li class="import-step">
+                  <span class="import-step-number" aria-hidden="true">2</span>
+                  <section class="import-step-body">
+                    <h2>在第三方 AI 工具中生成 JSON</h2>
+                    <ol class="instruction-list"><li>上传或粘贴经过脱敏的简历。</li><li>粘贴上方完整提示词。</li><li>要求 AI 只输出 JSON，不要输出解释或 Markdown 代码块。</li><li>复制生成结果，回到下一步导入。</li></ol>
+                  </section>
+                </li>
+                <li class="import-step">
+                  <span class="import-step-number" aria-hidden="true">3</span>
+                  <section class="import-step-body">
+                    <h2>粘贴或上传画像 JSON</h2>
+                    <label class="field full"><span>JSON 内容</span><textarea id="profile-import-json" class="code-area tall" placeholder="在此粘贴 AI 生成的 JSON；也支持带有 ```json 标记的常见代码块。"></textarea><small>最大 512 KB，只解析 JSON，不会执行其中任何代码。</small></label>
+                    <div class="button-row"><label class="secondary-button file-button">选择 .json 文件<input id="profile-import-file" type="file" accept="application/json,.json"></label><button class="primary-button" id="validate-profile-import" type="button">校验 JSON</button><button class="secondary-button" id="clear-profile-import" type="button">清空内容</button></div>
+                    <div class="import-feedback" id="profile-import-feedback" role="status" aria-live="polite"></div>
+                  </section>
+                </li>
+                <li class="import-step">
+                  <span class="import-step-number" aria-hidden="true">4</span>
+                  <section class="import-step-body">
+                    <h2>确认并导入编辑表单</h2>
+                    <p class="section-copy">校验成功后先查看结构化摘要。导入只更新编辑表单，不会立即覆盖正式画像；确认无误后再点击“保存并重新评分”。</p>
+                    <div class="import-preview" id="profile-import-preview">校验成功后在此显示画像摘要。</div>
+                    <div class="button-row profile-matching-actions"><button class="primary-button" id="apply-profile-import" type="button" disabled>导入编辑表单</button></div>
+                  </section>
+                </li>
+              </ol>
             </div>
             <div class="profile-tab-panel" data-profile-panel="edit">
               <section class="content-panel profile-panel">
@@ -1883,12 +1957,65 @@
 
       const profileApi = async (path, options = {}) => {
         const response = await fetch(path, { headers: { "Content-Type": "application/json", ...(options.headers || {}) }, ...options });
+        const contentType = response.headers.get("Content-Type") || "";
+        if (!contentType.toLocaleLowerCase().includes("application/json")) {
+          throw new Error("当前本机后台仍是旧版本，请重新双击“查看分析结果”快捷方式");
+        }
         const payload = await response.json();
+        if (response.status === 404) {
+          throw new Error("当前本机后台仍是旧版本，请重新双击“查看分析结果”快捷方式");
+        }
         if (!response.ok || !payload.ok) throw new Error(payload.message || "本地画像操作失败");
         return payload;
       };
       const splitProfileLines = (value) => String(value || "").split(/[\n,，、]+/).map((item) => item.trim()).filter(Boolean);
       const profileLines = (value) => Array.isArray(value) ? value.join("\n") : "";
+      const profilePrompt = `你是简历事实提取助手。请根据用户提供的简历生成职荐雷达可导入的 JSON。
+
+严格遵守以下规则：
+1. 只输出合法 JSON，不输出 Markdown 代码块、标题、解释或分析过程。
+2. 不修改字段名称，不添加模板未定义的字段。
+3. 不编造简历中不存在的信息，不夸大个人贡献，不把团队成果全部写成个人成果。
+4. 不推测目标岗位、期望城市、最低薪资或求职限制，这些偏好由用户导入后手动填写。
+5. 不因项目出现某个技术就判断用户熟练掌握；无法判断技能熟练度时 level 使用 null。
+6. 日期尽量使用 YYYY-MM，无法确定时保留空字符串。
+7. 经历 type 只能是 internship、work、project、research、education、other 之一。
+8. 不生成重复技能和重复经历，schemaVersion 必须为数字 1。
+
+请严格输出以下结构：
+{
+  "schemaVersion": 1,
+  "basicInfo": {
+    "name": "",
+    "highestEducation": "",
+    "school": "",
+    "major": "",
+    "graduationYear": "",
+    "isFreshGraduate": null
+  },
+  "skills": [
+    { "name": "", "level": null, "evidence": "" }
+  ],
+  "experiences": [
+    {
+      "type": "project",
+      "organization": "",
+      "role": "",
+      "name": "",
+      "startDate": "",
+      "endDate": "",
+      "description": "",
+      "keywords": []
+    }
+  ],
+  "certificates": [],
+  "awards": [],
+  "strengths": [
+    { "statement": "", "evidence": "" }
+  ],
+  "additionalNotes": ""
+}`;
+      $("profile-prompt-content").value = profilePrompt;
       const setProfileTab = (name, { focus = false } = {}) => {
         document.querySelectorAll("[data-profile-tab]").forEach((tab) => {
           const active = tab.dataset.profileTab === name;
@@ -1987,6 +2114,180 @@
           custom_risks: splitProfileLines($("profile-risk").value)
         };
       };
+      const profileExample = {
+        schemaVersion: 1,
+        basicInfo: { name: "林同学", highestEducation: "硕士", school: "示例大学", major: "控制工程", graduationYear: "2027", isFreshGraduate: true },
+        skills: [
+          { name: "Python", level: "熟练", evidence: "在课程和项目中编写数据处理与自动化脚本" },
+          { name: "ROS2", level: null, evidence: "在机器人项目中完成节点通信和任务状态机联调" }
+        ],
+        experiences: [
+          { type: "project", organization: "示例实验室", role: "项目成员", name: "机器人系统集成项目", startDate: "2025-03", endDate: "2026-01", description: "完成导航、传感器和任务流程联调", keywords: ["ROS2", "Linux", "系统集成"] }
+        ],
+        certificates: ["CET-6"],
+        awards: [],
+        strengths: [{ statement: "能够定位跨模块问题", evidence: "项目中整理日志并推动接口问题闭环" }],
+        additionalNotes: "只保留与岗位匹配有关的事实。"
+      };
+      const uniqueProfileValues = (...groups) => {
+        const seen = new Set();
+        return groups.flatMap((group) => Array.isArray(group) ? group : []).filter((item) => {
+          const key = typeof item === "string" ? item.trim().toLocaleLowerCase() : JSON.stringify(item);
+          if (!key || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+      };
+      const compactProfileObject = (value) => Object.fromEntries(
+        Object.entries(value && typeof value === "object" && !Array.isArray(value) ? value : {})
+          .filter(([, item]) => item !== "" && item !== null && item !== undefined)
+      );
+      const commercialImportToProfile = (value) => {
+        const basic = compactProfileObject(value.basicInfo);
+        const skills = Array.isArray(value.skills) ? value.skills : [];
+        const experiences = Array.isArray(value.experiences) ? value.experiences : [];
+        const skillTiers = { strong: [], proficient_or_project_based: [], basic_or_learning: [] };
+        skills.forEach((item) => {
+          const name = typeof item === "string" ? item.trim() : String(item?.name || "").trim();
+          if (!name) return;
+          const level = String(item?.level || "").toLocaleLowerCase();
+          const target = /精通|熟练|高级|expert|advanced|strong/.test(level)
+            ? "strong"
+            : (/基础|入门|学习|basic|beginner|learning/.test(level) ? "basic_or_learning" : "proficient_or_project_based");
+          skillTiers[target].push(name);
+        });
+        const projects = experiences.filter((item) => ["project", "research", "education"].includes(String(item?.type || ""))).map((item) => [item.name, item.role, item.description, ...(Array.isArray(item.keywords) ? item.keywords.slice(0, 5) : [])].filter(Boolean).join("："));
+        const currentExperience = experiences.filter((item) => !["project", "research", "education"].includes(String(item?.type || ""))).map((item) => ({
+          company: String(item?.organization || "").trim(),
+          role: String(item?.role || item?.name || "").trim(),
+          period: [item?.startDate, item?.endDate].filter(Boolean).join(" 至 "),
+          work_directions: [item?.description, ...(Array.isArray(item?.keywords) ? item.keywords : [])].filter(Boolean)
+        }));
+        const strengths = (Array.isArray(value.strengths) ? value.strengths : []).map((item) => typeof item === "string" ? item : [item?.statement, item?.evidence].filter(Boolean).join("：")).filter(Boolean);
+        return {
+          candidate_summary: [...strengths, String(value.additionalNotes || "").trim()].filter(Boolean).join("；"),
+          education: {
+            graduation_year: basic.graduationYear || "",
+            highest_degree: basic.highestEducation || "",
+            graduate_school: basic.school || "",
+            graduate_major: basic.major || "",
+            language_certificates: Array.isArray(value.certificates) ? value.certificates : []
+          },
+          technical_skills: skillTiers,
+          projects,
+          current_experience: currentExperience
+        };
+      };
+      const nativeImportToProfile = (value) => {
+        const allowed = ["candidate_summary", "education", "career_goal", "technical_skills", "projects", "current_experience", "experiences", "avoid_roles", "custom_bonus", "custom_risks"];
+        return Object.fromEntries(allowed.filter((key) => key in value).map((key) => [key, value[key]]));
+      };
+      const mergeImportedProfile = (current, incoming) => {
+        const currentSkills = compactProfileObject(current.technical_skills), incomingSkills = compactProfileObject(incoming.technical_skills);
+        const mergedSkills = { ...currentSkills };
+        ["strong", "proficient_or_project_based", "basic_or_learning", "engineering_capabilities"].forEach((key) => {
+          mergedSkills[key] = uniqueProfileValues(currentSkills[key], incomingSkills[key]);
+        });
+        return {
+          ...current,
+          candidate_summary: incoming.candidate_summary || current.candidate_summary || "",
+          education: { ...compactProfileObject(current.education), ...compactProfileObject(incoming.education) },
+          career_goal: { ...compactProfileObject(current.career_goal), ...compactProfileObject(incoming.career_goal) },
+          technical_skills: mergedSkills,
+          projects: uniqueProfileValues(current.projects, incoming.projects),
+          current_experience: uniqueProfileValues(current.current_experience || current.experiences, incoming.current_experience || incoming.experiences),
+          avoid_roles: uniqueProfileValues(current.avoid_roles, incoming.avoid_roles),
+          custom_bonus: uniqueProfileValues(current.custom_bonus, incoming.custom_bonus),
+          custom_risks: uniqueProfileValues(current.custom_risks, incoming.custom_risks)
+        };
+      };
+      const setImportFeedback = (message = "", type = "") => {
+        const feedback = $("profile-import-feedback");
+        feedback.className = `import-feedback${type ? ` is-${type}` : ""}`;
+        feedback.textContent = message;
+      };
+      const resetImportPreview = () => {
+        window.__pendingImportedProfile = null;
+        $("apply-profile-import").disabled = true;
+        $("profile-import-preview").className = "import-preview";
+        $("profile-import-preview").textContent = "校验成功后在此显示画像摘要。";
+      };
+      const parseProfileImport = () => {
+        const raw = $("profile-import-json").value.trim();
+        if (!raw) throw new Error("请先粘贴画像 JSON 或选择 .json 文件");
+        if (new TextEncoder().encode(raw).length > 512 * 1024) throw new Error("JSON 文件超过 512 KB 限制");
+        const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+        let value;
+        try { value = JSON.parse(cleaned); }
+        catch (error) { throw new Error(`JSON 格式无效：${error.message}`); }
+        if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("画像 JSON 顶层必须是对象");
+        const commercial = value.schemaVersion === 1 && (value.basicInfo || value.skills || value.experiences);
+        const native = value.education || value.career_goal || value.technical_skills;
+        if (!commercial && !native) throw new Error("未识别到职荐雷达画像字段，请使用上方提示词重新生成");
+        const incoming = commercial ? commercialImportToProfile(value) : nativeImportToProfile(value);
+        const merged = mergeImportedProfile(window.__profile || {}, incoming);
+        const education = merged.education || {}, career = merged.career_goal || {}, skills = merged.technical_skills || {};
+        const skillCount = ["strong", "proficient_or_project_based", "basic_or_learning", "engineering_capabilities"].reduce((total, key) => total + (Array.isArray(skills[key]) ? skills[key].length : 0), 0);
+        const experienceCount = (Array.isArray(merged.current_experience) ? merged.current_experience.length : 0) + (Array.isArray(merged.projects) ? merged.projects.length : 0);
+        const target = career.primary_target_role || "待手动填写";
+        window.__pendingImportedProfile = merged;
+        const preview = $("profile-import-preview");
+        preview.className = "import-preview is-ready";
+        preview.innerHTML = `<div class="import-preview-grid"><div><span>识别格式</span><strong>${commercial ? "AI 事实画像 Schema 1" : "JobFitRadar 本地画像"}</strong></div><div><span>学历与专业</span><strong>${esc([education.highest_degree, education.graduate_major || education.undergraduate_major].filter(Boolean).join(" · ") || "待补充")}</strong></div><div><span>技能</span><strong>${skillCount} 项</strong></div><div><span>项目与经历</span><strong>${experienceCount} 段</strong></div><div><span>当前目标岗位</span><strong>${esc(target)}</strong></div><div><span>处理方式</span><strong>补充并更新当前画像</strong></div></div><p class="import-preview-note">AI 提取只负责简历事实。目标岗位、城市和限制会保留当前设置；缺失项目请在编辑表单中补充。</p>`;
+        $("apply-profile-import").disabled = false;
+        setImportFeedback("JSON 校验通过，请检查下方摘要", "success");
+      };
+      $("copy-profile-prompt").addEventListener("click", async () => {
+        const status = $("profile-prompt-status");
+        try {
+          await navigator.clipboard.writeText(profilePrompt);
+          status.textContent = "提示词已复制到剪贴板";
+        } catch (error) {
+          const area = $("profile-prompt-content");
+          area.select();
+          const copied = document.execCommand("copy");
+          status.textContent = copied ? "提示词已复制到剪贴板" : "复制失败，请手动选择提示词";
+        }
+      });
+      $("toggle-profile-prompt").addEventListener("click", () => {
+        const area = $("profile-prompt-content");
+        const collapsed = area.classList.toggle("is-collapsed");
+        $("toggle-profile-prompt").textContent = collapsed ? "查看完整提示词" : "收起提示词";
+      });
+      $("load-profile-example").addEventListener("click", () => {
+        $("profile-import-json").value = JSON.stringify(profileExample, null, 2);
+        resetImportPreview();
+        setImportFeedback("已加载虚构示例，可以直接校验");
+        $("profile-import-json").focus();
+      });
+      $("profile-import-file").addEventListener("change", async (event) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        if (file.size > 512 * 1024) { setImportFeedback("JSON 文件超过 512 KB 限制", "error"); event.target.value = ""; return; }
+        try { $("profile-import-json").value = await file.text(); resetImportPreview(); setImportFeedback(`已读取 ${file.name}，请校验内容`); }
+        catch (error) { setImportFeedback("无法读取所选文件", "error"); }
+      });
+      $("validate-profile-import").addEventListener("click", () => {
+        try { parseProfileImport(); }
+        catch (error) { resetImportPreview(); setImportFeedback(error.message || "JSON 校验失败", "error"); }
+      });
+      $("clear-profile-import").addEventListener("click", () => {
+        $("profile-import-json").value = "";
+        $("profile-import-file").value = "";
+        resetImportPreview();
+        setImportFeedback();
+        $("profile-import-json").focus();
+      });
+      $("profile-import-json").addEventListener("input", () => { resetImportPreview(); setImportFeedback("内容已修改，请重新校验"); });
+      $("apply-profile-import").addEventListener("click", () => {
+        if (!window.__pendingImportedProfile) return;
+        window.__profile = window.__pendingImportedProfile;
+        loadProfileForm(window.__profile);
+        setProfileTab("edit", { focus: true });
+        $("profile-save-status").classList.remove("is-error");
+        $("profile-save-status").textContent = "JSON 已导入编辑表单，检查后请保存并重新评分";
+        $("profile-form").scrollIntoView({ behavior: prefersReducedMotion.matches ? "auto" : "smooth", block: "start" });
+      });
       const loadProfile = async () => {
         const status = $("profile-save-status");
         if (!localViewer) { renderProfileOverview({}); status.textContent = "请从新版查看分析结果快捷方式打开后编辑本地画像"; $("profile-save").disabled = true; return; }
@@ -2116,7 +2417,7 @@
           const response = await fetch("/api/health", { cache: "no-store" });
           const payload = await readApiPayload(response);
           const capabilities = Array.isArray(payload.capabilities) ? payload.capabilities : [];
-          if (!response.ok || payload.api_version !== 2 || !capabilities.includes("analysis-start")) {
+          if (!response.ok || payload.api_version !== 2 || !capabilities.includes("analysis-start") || !capabilities.includes("profile-local")) {
             throw new Error("当前本机后台仍是旧版本，请重新双击“查看分析结果”快捷方式。");
           }
           analysisServiceReady = true;

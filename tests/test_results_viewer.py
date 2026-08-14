@@ -292,6 +292,10 @@ def test_viewer_builds_an_empty_start_page(tmp_path, monkeypatch):
     assert report == tmp_path / "report.html"
     assert "启动校招分析" in html
     assert 'data-view-panel="start"' in html
+    assert "AI 辅助导入" in html
+    assert 'id="profile-prompt-content"' in html
+    assert 'id="profile-import-json"' in html
+    assert 'id="validate-profile-import"' in html
 
 
 def test_viewer_rebuilds_saved_reports_when_template_is_newer(
@@ -381,3 +385,30 @@ def test_viewer_server_refuses_to_share_an_occupied_port():
             )
     finally:
         first.server_close()
+
+
+def test_health_check_rejects_viewer_without_profile_capability():
+    class OldViewerHandler(results_viewer.ReportRequestHandler):
+        def do_GET(self):
+            if self.path == "/api/health":
+                self._json(
+                    200,
+                    {
+                        "product": "job-finder-results",
+                        "ok": True,
+                        "api_version": 2,
+                        "capabilities": ["analysis-start", "history-delete"],
+                    },
+                )
+                return
+            super().do_GET()
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), OldViewerHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        assert results_viewer._health_ok(server.server_address[1]) is False
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)

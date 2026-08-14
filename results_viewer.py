@@ -572,6 +572,7 @@ def _health_ok(port: int = VIEWER_PORT) -> bool:
         return (
             payload.get("product") == "job-finder-results"
             and "analysis-start" in payload.get("capabilities", [])
+            and "profile-local" in payload.get("capabilities", [])
         )
     except (OSError, ValueError, urllib.error.URLError):
         return False
