@@ -1,4 +1,5 @@
 import json
+import os
 import threading
 import time
 import urllib.error
@@ -235,6 +236,41 @@ def test_viewer_builds_an_empty_start_page(tmp_path, monkeypatch):
     assert report == tmp_path / "report.html"
     assert "启动校招分析" in html
     assert 'data-view-panel="start"' in html
+
+
+def test_viewer_rebuilds_saved_reports_when_template_is_newer(
+    tmp_path,
+    monkeypatch,
+):
+    source_template = results_viewer.ROOT / "templates" / "report.html"
+    template = tmp_path / "report-template.html"
+    template.write_text(source_template.read_text(encoding="utf-8"), encoding="utf-8")
+    publish_history(
+        tmp_path,
+        [_job("first", "甲岗位")],
+        _summary("first.example.test", "甲公司"),
+        template_path=template,
+    )
+    report = tmp_path / "report.html"
+    report_mtime = report.stat().st_mtime
+    template.write_text(
+        template.read_text(encoding="utf-8").replace("职荐雷达", "新版职荐雷达"),
+        encoding="utf-8",
+    )
+    template.touch()
+    if template.stat().st_mtime <= report_mtime:
+        template_mtime = report_mtime + 1
+        os.utime(template, (template_mtime, template_mtime))
+
+    monkeypatch.setattr(results_viewer, "OUTPUT_DIR", tmp_path)
+    monkeypatch.setattr(results_viewer, "REPORT_TEMPLATE", template)
+
+    rebuilt = results_viewer.ensure_report()
+
+    assert "新版职荐雷达" in rebuilt.read_text(encoding="utf-8")
+    assert "新版职荐雷达" in (
+        tmp_path / "history" / "first.example.test" / "report.html"
+    ).read_text(encoding="utf-8")
 
 
 def test_viewer_server_refuses_to_share_an_occupied_port():

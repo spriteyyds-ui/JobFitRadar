@@ -249,7 +249,11 @@ def _validate_analysis_url(value: object) -> tuple[str | None, str | None]:
 def ensure_report() -> Path:
     report = _output_report()
     if report.is_file():
-        return report
+        try:
+            if report.stat().st_mtime_ns >= REPORT_TEMPLATE.stat().st_mtime_ns:
+                return report
+        except OSError:
+            pass
     from exporters.history_exporter import ensure_history_report
 
     return ensure_history_report(OUTPUT_DIR, template_path=REPORT_TEMPLATE)
